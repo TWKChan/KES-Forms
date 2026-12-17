@@ -1,0 +1,24 @@
+﻿@model KESForms.Models.Facilities.FacilitiesRequest
+@{
+    ViewBag.Title = "Request Created";
+}
+
+<h2>Request Created</h2>
+
+@using (Html.BeginForm("GoToCatering", "Facilities", Model))
+{
+    @Html.AntiForgeryToken()
+    <label>Thank you for completing and submitting this Facilities Request Form.</label>
+    <label>Please remember to now add your event to the iSAMS Calendar Manager, the <a href="https://kes.roombookingsystem.co.uk/" target="_blank" rel="noreferrer noopener">Room Booking System</a> and also complete a Catering Request Form should you require refreshments of any sort.</label>
+    <label>As much notice as possible should be given but a minimum of 2-3 days for facilities and catering is required.</label>
+    <br />
+    <br />
+    <label>Would you like to submit a Catering Request form?</label>
+    <br />
+    <br />
+    <div class="form-group form-inline">
+        <button type="submit" class="btn btn-primary">Yes</button>
+        &emsp;&emsp;&emsp;
+        @Html.ActionLink("Facilities Home", "Index", "Facilities", new { @class = "btn btn-primary", @style = "background-color: white; color: #357ebd;" })
+    </div>
+}

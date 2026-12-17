@@ -1,0 +1,96 @@
+﻿@model KESForms.ViewModels.Stationery.StationeryRequestsViewModel
+@{
+    ViewBag.Title = "Stationery Requests";
+}
+
+<h2>Stationery Requests</h2>
+<br />
+@Html.ActionLink("Create New", "Create", "Stationery")
+<br />
+<br />
+<table class="table table-condensed" id="requests">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(m => m.StationeryRequests.First().Reference)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.StationeryRequests.First().SubmittedBy)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.StationeryRequests.First().SubmissionDateTime)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.StationeryRequests.First().Budget.Nominal)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.StationeryRequests.First().Budget.Department)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.StationeryRequests.First().Budget.BudgetHolder)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.StationeryRequests.First().Status)
+            </th>
+            <th>
+
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var request in Model.StationeryRequests)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(m => request.Reference)
+                </td>
+                <td>
+                    @Html.DisplayFor(m => request.SubmittedBy.Initials)
+                </td>
+                <td>
+                    @String.Format("{0:dd/MM/yyyy HH:mm}", request.SubmissionDateTime)
+                </td>
+                <td>
+                    @Html.DisplayFor(m => request.Budget.Nominal.Description)
+                </td>
+                <td>
+                    @Html.DisplayFor(m => request.Budget.Department.Description)
+                </td>
+                <td>
+                    @Html.DisplayFor(m => request.Budget.BudgetHolder.Initials)
+                </td>
+                <td>
+                    @Html.DisplayFor(m => request.Status)
+                </td>
+                <td>
+                    @if (Model.Roles.Any(r => r.Role.Role == "Admin"))
+                    {
+                        @(Html.ActionLink("Edit", "Edit", new { id = request.Id }));
+                        @(" | ");
+                        @(Html.ActionLink("Copy", "Copy", new { id = request.Id }));
+                        @(" | ");
+                        @(Html.ActionLink("Delete", "Delete", new { id = request.Id }));
+                    }
+                    else
+                    {
+                        @(Html.ActionLink("Edit", "Edit", new { id = request.Id }));
+                        @(" | ");
+                        @(Html.ActionLink("Copy", "Copy", new { id = request.Id }));
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts
+{
+    <script>
+        $(document).ready(function () {
+            $("#requests").DataTable({
+                stateSave: true,
+                "order": [[2, "desc"]]
+            });
+        });
+    </script>
+}

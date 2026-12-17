@@ -1,0 +1,51 @@
+﻿@model KESForms.Models.Nominal
+@{
+    ViewBag.Title = "Edit Nominal";
+}
+
+<h2>Edit</h2>
+
+@using (Html.BeginForm("Edit", "Nominal", Model, FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal">
+        <h3>Nominal</h3>
+        <hr />
+
+        @Html.HiddenFor(n => n.Id)
+
+        <div class="form-group col-md-10">
+            <div style="width: 30%;">
+                @Html.LabelFor(n => n.Code)
+                @Html.TextBoxFor(n => n.Code, new { @style = "float: right;", @class = "form-control" })
+            </div>
+        </div>
+
+        <div class="form-group col-md-10">
+            <div style="width: 30%;">
+                @Html.LabelFor(n => n.Description)
+                @Html.TextBoxFor(n => n.Description, new { @style = "float: right;", @class = "form-control" })
+            </div>
+        </div>
+
+        <div class="form-group col-md-10">
+            <div style="width: 30%;">
+                @Html.LabelFor(n => n.InUse)
+                @Html.CheckBoxFor(n => n.InUse, new { @style = "float: right;" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-10 col-md-offset-0">
+                <button type="submit" class="btn btn-default">Save</button>
+            </div>
+        </div>
+
+    </div>
+}
+
+<div>
+    <br />
+    @Html.ActionLink("Back to Nominals", "Index", "Nominal")
+</div>

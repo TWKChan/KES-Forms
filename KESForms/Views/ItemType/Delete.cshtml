@@ -1,0 +1,25 @@
+﻿@model KESForms.Models.Catering.ItemType
+@{
+    ViewBag.Title = "Delete Item Type";
+}
+
+<h2>Delete Item Type</h2>
+
+@using (Html.BeginForm("Delete", "ItemType", Model, FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(null, new { @class = "text-danger" })
+    @Html.HiddenFor(i => i.Id)
+
+    <div class="form-group">
+        @Html.LabelFor(i => i.Description)
+        @Html.DisplayFor(i => i.Description)
+    </div>
+    <br />
+    <button type="submit" class="btn-primary">Submit</button>
+}
+
+<div>
+    <br />
+    @Html.ActionLink("Back to Item Types", "Index", "ItemType")
+</div>

@@ -1,0 +1,137 @@
+﻿@model KESForms.ViewModels.Stationery.StationeryRequestRejectViewModel
+@{
+    ViewBag.Title = "Reject";
+}
+
+<h2>Confirm Rejection</h2>
+<br />
+<div class="row">
+    <div class="col-md-2">
+        @Html.LabelFor(m => m.Request.Reference)
+    </div>
+    <div>
+        @Html.DisplayFor(m => m.Request.Reference)
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-2">
+        @Html.LabelFor(m => m.Request.Budget)
+    </div>
+    @if (Model.Request.Budget.Department != null)
+    {
+        <div>
+            @Model.Request.Budget.Nominal.Description - @Model.Request.Budget.Department.Description
+        </div>
+    }
+    else
+    {
+        <div>
+            @Model.Request.Budget.Nominal.Description
+        </div>
+    }
+</div>
+<div class="row">
+    <div class="col-md-2">
+        @Html.LabelFor(m => m.Request.Budget.BudgetHolder)
+    </div>
+    <div>
+        @Html.DisplayFor(m => m.Request.Budget.BudgetHolder.Initials)
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-2">
+        @Html.LabelFor(m => m.Request.Status)
+    </div>
+    <div>
+        @Html.DisplayFor(m => m.Request.Status)
+    </div>
+</div>
+<br />
+<div>
+    @Html.LabelFor(m => m.RequestItems)
+    <table class="table-condensed table-bordered">
+        <thead>
+            <tr>
+                <th>
+                    @Html.LabelFor(m => m.RequestItems.First().Item)
+                </th>
+                <th>
+                    @Html.LabelFor(m => m.RequestItems.First().Quantity)
+                </th>
+                <th>
+                    @Html.LabelFor(m => m.RequestItems.First().Notes)
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.RequestItems)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(m => item.Item)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => item.Quantity)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => item.Notes)
+                    </td>
+                </tr>
+            }
+            @foreach (var item in Model.NewItems)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(m => item.Item)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => item.Quantity)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => item.Notes)
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<br />
+<div>
+    @using (Html.BeginForm("RejectConfirmed", "Stationery", new { id = Model.Request.Id, rejectionnotes = Model.RejectionReason }, FormMethod.Post, new { onsubmit = "return SubmitReject(this); return false", @id = "rejectform" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.Request.Id)
+        <div>
+            @Html.LabelFor(m => m.RejectionReason)
+            @Html.TextAreaFor(m => m.RejectionReason, new { @class = "form-control", @id = "rejectionnotes" })
+        </div>
+        <br />
+        <div>
+            <br />
+            <button type="submit" class="btn-danger" id="rejectbut">Reject</button>
+        </div>
+    }
+    <br />
+    @using (Html.BeginForm("Edit", "Stationery", new { id = Model.Request.Id }, FormMethod.Get))
+    {
+        @Html.HiddenFor(m => m.Request.Id)
+        <br />
+        <div>
+            <button type="submit" class="btn-primary">Cancel</button>
+        </div>
+    }
+</div>
+
+@section Scripts{
+    
+    <script>
+        function SubmitReject(scope) {
+            if ($("#rejectionnotes").val() == "") {
+                swal("Please enter a rejection note.", '', 'info');
+                return false;
+            } else {
+                return true;
+            }
+        }
+    </script>
+}

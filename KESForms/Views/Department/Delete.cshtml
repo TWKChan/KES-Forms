@@ -1,0 +1,51 @@
+﻿@model KESForms.Models.Department
+@{
+    ViewBag.Title = "Delete Department";
+}
+
+<h2>Delete</h2>
+
+@using (Html.BeginForm("Delete", "Department", Model, FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal">
+        <h3>Department</h3>
+        <hr />
+
+        @Html.HiddenFor(d => d.Id)
+
+        <div class="form-group col-md-10">
+            <div style="width: 30%;">
+                @Html.LabelFor(d => d.Code)
+                @Html.DisplayFor(d => d.Code, new { @style = "float: right;" })
+            </div>
+        </div>
+
+        <div class="form-group col-md-10">
+            <div style="width: 30%;">
+                @Html.LabelFor(d => d.Description)
+                @Html.DisplayFor(d => d.Description, new { @style = "float: right;" })
+            </div>
+        </div>
+
+        <div class="form-group col-md-10">
+            <div style="width: 30%;">
+                @Html.LabelFor(d => d.InUse)
+                @Html.CheckBoxFor(d => d.InUse, new { @style = "float: right;", @disabled = "disabled" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-10 col-md-offset-0">
+                <input type="submit" value="Confirm Delete" class="btn btn-default" />
+            </div>
+        </div>
+
+    </div>
+}
+
+<div>
+    <br />
+    @Html.ActionLink("Back to Departments", "Index", "Department")
+</div>

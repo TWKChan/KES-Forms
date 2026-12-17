@@ -1,0 +1,24 @@
+﻿@model KESForms.Models.Catering.Approval
+@{
+    ViewBag.Title = "Create Approval Level";
+}
+
+<h2>Create Approval Level</h2>
+
+@using (Html.BeginForm("Create", "Approval", Model, FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(null, new { @class = "text-danger" })
+
+    <div class="form-group">
+        @Html.LabelFor(b => b.Level)
+        @Html.TextBoxFor(b => b.Level, new { @class = "form-control" })
+    </div>
+    <br />
+    <button type="submit" class="btn-primary">Submit</button>
+}
+
+<div>
+    <br />
+    @Html.ActionLink("Back to Approval Levels", "Index", "Approval")
+</div>

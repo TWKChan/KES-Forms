@@ -1,0 +1,93 @@
+﻿@model List<KESForms.Models.ServiceUsersRolesLink>
+@{
+    ViewBag.Title = "Home Page";
+    var baseUrl = string.Format("{0}://{1}{2}", Request.Url.Scheme, Request.Url.Authority, Url.Content("~")).Replace(":81","");
+}
+
+<h2 style="text-align: center;">KES Forms</h2>
+<br />
+<style scoped>
+    @@media screen and (max-width:650px) {
+
+        .btnc {
+            width: 30%;
+        }
+
+    }
+</style>
+<div style="text-align: center;">
+    @Html.ActionLink("Catering Requests", "Catering", "Home", null, new { @class = "btnc btnc-green" })
+    @Html.ActionLink("Facilities Requirements Requests", "Facilities", "Home", null, new { @class = "btnc btnc-orange" })
+    @* @Html.ActionLink("Stationery Requests", "Stationery", "Home", null, new { @class = "btnc btnc-yellow" }) *@
+</div>
+<br />
+@if (Model.Any(m => m.Role.Role == "Finance" | m.Role.Role == "Admin"))
+{
+    <div style="text-align: center;">
+        <div>
+            <br />
+            @Html.ActionLink("Budgets", "Index", "Budget", null, new { @class = "btn btn-primary" })
+        </div>
+        <div>
+            <br />
+            @Html.ActionLink("Nominals", "Index", "Nominal", null, new { @class = "btn btn-primary" })
+        </div>
+        <div>
+            <br />
+            @Html.ActionLink("Departments", "Index", "Department", null, new { @class = "btn btn-primary" })
+        </div>
+        <div>
+            <br />
+            @Html.ActionLink("Suppliers", "Index", "Supplier", null, new { @class = "btn btn-primary" })
+        </div>
+    </div>
+}
+@if (Model.Any(m => m.Role.Role == "Admin"))
+{
+    <div style="text-align: center;">
+        <div>
+            <br />
+            @Html.ActionLink("Roles", "Index", "Roles", null, new { @class = "btn btn-primary" })
+        </div>
+        <div>
+            <br />
+            @Html.ActionLink("Users", "Index", "User", null, new { @class = "btn btn-primary" })
+        </div>
+        <div>
+            <br />
+            @Html.ActionLink("User Groups", "Index", "UserGroup", null, new { @class = "btn btn-primary" })
+        </div>
+        <div>
+            <br />
+            @Html.ActionLink("Email Log", "Index", "Email", null, new { @class = "btn btn-primary" })
+        </div>
+    </div>
+}
+<div style="text-align: center;">
+    <br />
+    @Html.ActionLink("Edit Profile", "EditProfile", "User", null, new { @class = "btn btn-primary" })
+</div>
+
+@section Scripts
+{
+    <script>
+        $(document).ready(function () {
+            var message = '@(ViewBag.Message)';
+            if (message.length > 1) {
+                swal(message, '', 'info');
+            }
+        });
+        document.addEventListener("DOMNodeInserted", function (ev) {
+            if (Object.keys(ev.path).length > 1) {
+                if (ev.path[2].classList != undefined) {
+                    if (Object.keys(ev.path[2].classList).length > 0) {
+                        if (ev.path[2].classList[0] == 'sweet-alert') {
+                            $(ev.path[2]).find('input')[0].style.maxWidth = '100%';
+                            $(ev.path[2]).find('input')[0].style.height = '35px';
+                        }
+                    }
+                }
+            }
+        }, false);
+    </script>
+}

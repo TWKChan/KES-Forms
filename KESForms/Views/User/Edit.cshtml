@@ -1,0 +1,211 @@
+﻿@model KESForms.ViewModels.ServiceUserUrlViewModel
+@{
+    ViewBag.Title = "Edit User";
+}
+
+<h2>Edit</h2>
+
+@using (Html.BeginForm("Edit", "User", Model, FormMethod.Post, new { @onSubmit = "return Validate(); return false;" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal">
+        <h3>User</h3>
+        <hr />
+
+        @Html.HiddenFor(u => u.User.Id)
+        @Html.HiddenFor(u => u.Url)
+
+        @if(ViewBag.IsUser && Model.HasPassword)
+        {
+            <div class="form-group">
+                <div class="col-md-2">
+                    @Html.ActionLink("Change your password", "ChangePassword", "Manage", null, new { @class = "btn btn-primary", @style = "width: 100%;" })
+                </div>
+            </div>
+        }
+        else if(ViewBag.IsUser && Model.HasPassword)
+        {
+            <div class="form-group">
+                <div class="col-md-2">
+                    @Html.ActionLink("Change your password", "ResetOwnPassword", "Manage", new { id = Model.User.Id }, new { @class = "btn btn-primary", @style = "width: 100%;" })
+                </div>
+            </div>
+        }
+        else if(!ViewBag.IsUser)
+        {
+            <div class="form-group">
+                <div class="col-md-2">
+                    @Html.ActionLink("Reset user password", "ResetPassword", "User", new { id = Model.User.Id }, new { @class = "btn btn-primary", @style = "width: 100%;" })
+                </div>
+            </div>
+        }
+
+        <div class="form-group">
+            <div class="col-md-2">
+                @Html.LabelFor(u => u.User.FirstName)
+            </div>
+            <div class="col-md-3">
+                @Html.TextBoxFor(u => u.User.FirstName, new { @style = "float: right;", @class = "form-control", @id = "firstnameinput", @oninput = "FirstNameChange()" })
+                <span style="display: none; color: red;" id="firstnamespan">Please enter a first name.</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-2">
+                @Html.LabelFor(u => u.User.Surname)
+            </div>
+            <div class="col-md-3">
+                @Html.TextBoxFor(u => u.User.Surname, new { @style = "float: right;", @class = "form-control", @id = "surnameinput", @oninput = "SurnameChange()" })
+                <span style="display: none; color: red;" id="surnamespan">Please enter a surname.</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-2">
+                @Html.LabelFor(u => u.User.Initials)
+            </div>
+            <div class="col-md-3">
+                @Html.TextBoxFor(u => u.User.Initials, new { @style = "float: right;", @class = "form-control" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-2">
+                @Html.LabelFor(u => u.User.Email)
+            </div>
+            <div class="col-md-3">
+                @Html.TextBoxFor(u => u.User.Email, new { @style = "float: right;", @class = "form-control", @id = "emailinput", @oninput = "EmailChange()" })
+                <span style="display: none; color: red;" id="emailspan">Changing your email address will log you out of the system.</span>
+                <span style="display: none; color: red;" id="emailvalspan">Please use a KES, Prep, PM or Holroydhowe email address.</span>
+            </div>
+        </div>
+
+        @if (Model.UserRoles.Any(r => r.Role.Role == "Admin"))
+        {
+            <div class="form-group">
+                @foreach (var role in Model.Roles)
+                {
+                    <div class="checkbox col-md-10">
+                        <label>
+                            <input type="checkbox" name="SelectedRoles" value="@role.Value"
+                                   @if (Model.SelectedRoles != null && Model.SelectedRoles.Contains(role.Value)) { <text> checked</text>
+                                } />@role.Text
+                            </label>
+                        </div>
+                    }
+            </div>
+        }
+
+        @if (Model.UserRoles.Any(r => r.Role.Role == "Admin"))
+        {
+            <div class="form-group">
+                <div class="col-md-1">
+                    @Html.LabelFor(u => u.User.ActiveUser)
+                </div>
+                <div class="col-md-1">
+                    @Html.CheckBoxFor(u => u.User.ActiveUser, new { @style = "float: right;" })
+                </div>
+            </div>
+        }
+        else
+        {
+            @Html.HiddenFor(u => u.User.ActiveUser)
+        }
+
+
+        <div class="form-group">
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary" style="width: 100%">Save</button>
+            </div>
+            @if (Model.Delete)
+            {
+                <div class="col-md-2">
+                    @Html.ActionLink("Delete", "Delete", new {id = Model.User.Id}, new { @class = "btn btn-danger", style = @"width: 100%" })
+                </div>
+            }
+        </div>
+
+    </div>
+}
+
+<div>
+    <br />
+    @Html.ActionLink("Home", "Index", "Home")
+</div>
+
+@section Scripts
+{
+    
+    <script>
+        $(document).ready(function () {
+            var message = '@(ViewBag.Message)';
+            if (message == "success") {
+                swal("Change Password was Successful", '', 'success');
+            }
+            else if (message == "password") {
+                swal('Password reset to "password"', '', 'success');
+            }
+        });
+        function EmailChange() {
+            var email = '@(Model.User.Email)'
+            if ($("#emailinput").val() != email) {
+                document.getElementById("emailspan").style.display = "inline-block";
+            }
+            else {
+                document.getElementById("emailspan").style.display = "none";
+            }
+            if (!$("#emailinput").val().includes('kes.school') && !$("#emailinput").val().includes('sodexo.com') &&
+                !$("#emailinput").val().includes('@@ionos') && !$("#emailinput").val().includes('@@isams') &&
+                !$("#emailinput").val().includes('twkchan@kesgmail.net') && !$("#emailinput").val().includes('kes-prep.school') &&
+                !$("#emailinput").val().includes('princesmeadschool.org.uk') && !$("#emailinput").val().includes('kes.hants')
+                && !$("#emailinput").val().includes('holroydhowe')
+            ) {
+                document.getElementById("emailvalspan").style.display = "inline-block";
+            }
+            else {
+                document.getElementById("emailvalspan").style.display = "none";
+            }
+        };
+        function FirstNameChange() {
+            if (!$("#firstnameinput").val()) {
+                document.getElementById("firstnamespan").style.display = "inline-block";
+            }
+            else {
+                document.getElementById("firstnamespan").style.display = "none";
+            }
+        };
+        function SurnameChange() {
+            if (!$("#surnameinput").val()) {
+                document.getElementById("surnamespan").style.display = "inline-block";
+            }
+            else {
+                document.getElementById("surnamespan").style.display = "none";
+            }
+        };
+        function Validate() {
+            var error = "";
+            if (!$("#emailinput").val().includes('kes.school') && !$("#emailinput").val().includes('sodexo.com') &&
+                !$("#emailinput").val().includes('@@ionos') && !$("#emailinput").val().includes('@@isams') &&
+                !$("#emailinput").val().includes('twkchan@kesgmail.net') && !$("#emailinput").val().includes('kes-prep.school') &&
+                !$("#emailinput").val().includes('princesmeadschool.org.uk') && !$("#emailinput").val().includes('kes.hants')
+                && !$("#emailinput").val().includes('holroydhowe')
+            ) {
+                error += 'Please use a KES, Prep, PM or Holroyd Howe email address.\n';
+            }
+            if (!$("#firstnameinput").val()) {
+                error += 'Please enter a first name.\n';
+            }
+            if (!$("#surnameinput").val()) {
+                error += 'Please enter a surname.\n';
+            }
+            if (!error) {
+                return true;
+            }
+            else {
+                swal(error, '', 'info');
+                return false;
+            }
+        }
+    </script>
+}

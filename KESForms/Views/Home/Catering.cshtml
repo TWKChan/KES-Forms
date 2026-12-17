@@ -1,0 +1,36 @@
+﻿@model List<KESForms.Models.ServiceUsersRolesLink>
+@{
+    ViewBag.Title = "Catering Requests Home Page";
+}
+
+<h2>Catering Requests</h2>
+<div>
+    <br />
+    @Html.ActionLink("New Catering Request", "Create", "Catering", null, new { @class = "btnc btnc-green" })
+</div>
+<div>
+    <br />
+    @Html.ActionLink("Catering Requests", "Index", "Catering", null, new { @class = "btnc btnc-orange" })
+</div>
+@if (Model.Any(m => m.Role.Role == "Admin" | m.Role.Role == "Sodexo" | m.Role.Role == "Holroyd Howe" | m.Role.Role == "Finance"))
+{
+    <div>
+        <br />
+        @Html.ActionLink("Reports", "Reports", "Catering", null, new { @class = "btnc btnc-yellow" })
+    </div>
+    <div>
+        <br />
+        @Html.ActionLink("Items", "Index", "Item", null, new { @class = "btn btn-primary" })
+    </div>
+    <div>
+        <br />
+        @Html.ActionLink("Item Types", "Index", "ItemType", null, new { @class = "btn btn-primary" })
+    </div>
+}
+@if (Model.Any(m => m.Role.Role == "Admin"))
+{
+    <div>
+        <br />
+        @Html.ActionLink("Approval Levels", "Index", "Approval", null, new { @class = "btn btn-primary" })
+    </div>
+}

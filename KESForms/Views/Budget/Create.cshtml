@@ -1,0 +1,93 @@
+﻿@model KESForms.ViewModels.BudgetNominalDepartmentBudgetHolderViewModel
+@{
+    ViewBag.Title = "Create Budget";
+}
+
+<h2>Create Budget</h2>
+
+@using (Html.BeginForm("Create", "Budget",
+    new KESForms.ViewModels.BudgetNominalDepartmentBudgetHolderViewModel()
+    {
+        NominalId = Model.NominalId,
+        DepartmentId = Model.DepartmentId,
+        BudgetHolderId = Model.BudgetHolderId,
+        InUse = Model.InUse
+    },
+    FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(null, new { @class = "text-danger" })
+
+    <div class="form-group">
+        @Html.LabelFor(b => b.Nominal)
+        @Html.DropDownListFor(b => b.NominalId, Model.Nominals, "Select a Nominal", new { @id = "nominals" })
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(b => b.Department)
+        @Html.DropDownListFor(b => b.DepartmentId, Model.Departments, "Select a Department", new { @id = "departments" })
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(b => b.BudgetHolder)
+        @Html.DropDownListFor(b => b.BudgetHolderId, Model.BudgetHolders, "Select a Budget Holder", new { @id = "budgetholderslist" })
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.InUse)
+        @Html.CheckBoxFor(m => m.InUse)
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.Restricted)
+        @Html.CheckBoxFor(m => m.Restricted, new { @id = "restricted", @onclick = "DisplayUsers()" })
+    </div>
+    <div class="form-group" id="allowedusersdiv">
+        @Html.LabelFor(m => m.AllowedUsers)
+        @Html.DropDownListFor(m => m.AllowedUsersIds, Model.AllowedUsers, new { @id = "allowedusers" })
+    </div>
+    <br />
+    <button type="submit" class="btn-primary">Submit</button>
+}
+
+<div>
+    <br />
+    @Html.ActionLink("Back to Budgets", "Index", "Budget")
+</div>
+
+@section Scripts
+{
+    <script>
+        $(document).ready(function () {
+            $("#nominals").select2({
+                placeholder: "Select a Nominal",
+                allowClear: false,
+                closeOnSelect: true, theme: "bootstrap"
+            });
+            $("#departments").select2({
+                placeholder: "Select a Department",
+                allowClear: false,
+                closeOnSelect: true, theme: "bootstrap"
+            });
+            $("#budgetholderslist").select2({
+                placeholder: "Select a Budget Holder",
+                allowClear: false,
+                closeOnSelect: true, theme: "bootstrap"
+            });
+            $("#allowedusers").select2({
+                multiple: true,
+                allowClear: true,
+                theme: "bootstrap",
+                width: '280px',
+                placeholder: "Select Approved Users"
+            });
+            $('#allowedusers').val('').trigger('change');
+            document.getElementById('allowedusersdiv').style.display = 'none';
+        });
+        function DisplayUsers() {
+            var check = document.getElementById("restricted").checked
+            if (check) {
+                document.getElementById("allowedusersdiv").style.display = "inline";
+            } else {
+                $('#allowedusers').val('').trigger('change');
+                document.getElementById("allowedusersdiv").style.display = "none";
+            }
+        }
+    </script>
+}

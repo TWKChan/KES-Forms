@@ -1,0 +1,76 @@
+﻿@model IEnumerable<KESForms.Models.Budget>
+@{
+    ViewBag.Title = "Budgets";
+}
+
+<h2>Budgets</h2>
+
+@Html.ActionLink("Create New", "Create")
+<br />
+<br />
+<table class="table table-condensed" id="budgets">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(m => m.Nominal)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.Department)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.BudgetHolder.Initials)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.BudgetHolder.FullName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.InUse)
+            </th>
+            <th>
+
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var budget in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(u => budget.Nominal.Code)
+                </td>
+                <td>
+                    @Html.DisplayFor(u => budget.Department.Code)
+                </td>
+                <td>
+                    @Html.DisplayFor(u => budget.BudgetHolder.Initials)
+                </td>
+                <td>
+                    @Html.DisplayFor(u => budget.BudgetHolder.FullName)
+                </td>
+                <td>
+                    @Html.CheckBoxFor(u => budget.InUse, new { @disabled = "disabled" })
+                </td>
+                <td>
+                    @Html.ActionLink("Edit", "Edit", new { id = budget.Id }) | @Html.ActionLink("Delete", "Delete", new { id = budget.Id })
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+<br />
+<br />
+@Html.ActionLink("Nominals", "Index", "Nominal")
+<br />
+@Html.ActionLink("Departments", "Index", "Department")
+
+@section scripts
+{
+    <script>
+        $(document).ready(function () {
+            $("#budgets").DataTable({
+                stateSave: true,
+                "order": [[0, "asc"], [1, "asc"]]
+            });
+        });
+    </script>
+}

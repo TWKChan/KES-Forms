@@ -1,0 +1,25 @@
+﻿@model KESForms.Models.Catering.Approval
+@{
+    ViewBag.Title = "Delete Approval Level";
+}
+
+<h2>Delete Approval Level</h2>
+
+@using (Html.BeginForm("Delete", "Approval", Model, FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(null, new { @class = "text-danger" })
+    @Html.HiddenFor(a => a.Id)
+
+    <div class="form-group">
+        @Html.LabelFor(a => a.Level)
+        @Html.DisplayFor(a => a.Level)
+    </div>
+    <br />
+    <button type="submit" class="btn-primary">Confirm Delete</button>
+}
+
+<div>
+    <br />
+    @Html.ActionLink("Back to Approval Levels", "Index", "Approval")
+</div>

@@ -1,0 +1,107 @@
+﻿@model IEnumerable<KESForms.ViewModels.UserIndexViewModel>
+@{
+    ViewBag.Title = "Users";
+    var role = ViewBag.UserRole.ToString();
+}
+
+<h2>Users</h2>
+
+@Html.ActionLink("Create New", "Create", "User")
+<br />
+<br />
+<table class="table table-condensed" id="users">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(m => m.ServiceUser.Initials)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.ServiceUser.FirstName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.ServiceUser.Surname)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.ServiceUser.Email)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.ServiceUser.ActiveUser)
+            </th>
+            <th>
+
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(u => user.ServiceUser.Initials)
+                </td>
+                <td>
+                    @Html.DisplayFor(u => user.ServiceUser.FirstName)
+                </td>
+                <td>
+                    @Html.DisplayFor(u => user.ServiceUser.Surname)
+                </td>
+                <td>
+                    @Html.DisplayFor(u => user.ServiceUser.Email)
+                </td>
+                <td>
+                    @Html.CheckBoxFor(u => user.ServiceUser.ActiveUser, new { @disabled = "disabled" })
+                </td>
+                <td>
+                    @if (role == "Admin")
+                    {
+                        @(Html.ActionLink("Edit", "Edit", new {userid = user.ServiceUser.Id}));
+                        if (user.Delete)
+                        {
+                            @(" | ");
+                            @(Html.ActionLink("Delete", "Delete", new {id = user.ServiceUser.Id}));
+                        }
+                        @(" | ");
+                        @(Html.ActionLink("Reset Password", "ResetPassword", new { id = user.ServiceUser.Id, message = "Index" }, new { @name = "swal", @onclick = "return Confirm(this, event); return false;" }));
+                    }
+                    else
+                    {
+                        @(Html.ActionLink("Edit", "Edit", new {userid = user.ServiceUser.Id}));
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section scripts
+{
+    <script>
+        $(document).ready(function () {
+            $("#users").DataTable({
+                stateSave: true,
+                "order": [[2, "asc"], [1, "asc"]]
+            })
+            var message = '@(ViewBag.Message)';
+            if (message == "success") {
+                swal("Change Password was Successful", '', 'success');
+            }
+            else if (message == "password") {
+                swal('Password reset to "password"', '', 'success');
+            }
+        })
+        function Confirm(scope, e) {
+            e.preventDefault();
+            swal({
+                title: "Are you sure you would you like to reset this password?",
+                text: 'Press escape to cancel',
+                icon: 'warning',
+                buttons: true
+            }, function (confirm) {
+                if (confirm) {
+                    AnchorLoadings();
+                    window.location.href = scope.href;
+                }
+            });
+        }
+    </script>
+}

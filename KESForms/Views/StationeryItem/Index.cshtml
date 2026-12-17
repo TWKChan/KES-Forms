@@ -1,0 +1,142 @@
+﻿@model IEnumerable<KESForms.Models.Stationery.StationeryItem>
+@{
+    ViewBag.Title = "Stationery Items";
+}
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/buttons/2.2.2/css/buttons.dataTables.css" />
+<h2>Stationery Items</h2>
+<br />
+@Html.ActionLink("Create New", "Create", "StationeryItem")
+<br />
+<br />
+<table class="table table-condensed" id="stationeryitems">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(m => m.First().Id)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.First().Item)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.First().Description)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.First().URL)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.First().Type)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.First().Supplier)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.First().Cost)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.First().PackSize)
+            </th>
+            <th>
+
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var type in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(m => type.Id)
+                </td>
+                <td>
+                    @Html.DisplayFor(m => type.Item)
+                </td>
+                <td>
+                    @Html.DisplayFor(m => type.Description)
+                </td>
+                <td>
+                    <a href="@(type.URL)" target="_blank" rel="noreferrer noopener">@(type.URL)</a>
+                </td>
+                <td>
+                    @Html.DisplayFor(m => type.Type.Type)
+                </td>
+                <td>
+                    @Html.DisplayFor(m => type.Supplier.Name)
+                </td>
+                <td>
+                    @String.Format("{0:C}", type.Cost)
+                </td>
+                <td>
+                    @Html.DisplayFor(m => type.PackSize)
+                </td>
+                <td>
+                    @Html.ActionLink("Edit", "Edit", new { @id = type.Id }) | @Html.ActionLink("Delete", "Delete", new { @id = type.Id })
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@using (Html.BeginForm("ImportStationeryItems", "StationeryItem", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    <div>
+        <h4>Import Stationery Items</h4>
+        <br />
+        @Html.TextBox("file", "", new { type = "file", accept = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })<br />
+        <span class="label label-danger">@ViewBag.Message</span>
+        <br />
+        @Html.AntiForgeryToken()
+        <input type="submit" value="Import Items" class="btn btn-primary" />
+    </div>
+}
+
+@section Scripts
+{
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/2.5.0/jszip.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.2/js/dataTables.buttons.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.2/js/buttons.html5.js"></script>
+    
+    <script>
+        $(document).ready(function () {
+            $("#stationeryitems").DataTable({
+                stateSave: true,
+                "order": [[0, "asc"]],
+                dom: '<"row"<"#search.col-md-11"f><"#button"B>><"row"<"col-md-12"tr>><"row"<"#info.col-md-5"i><"#page.col-md-4"p><"#length"l>>',
+                buttons: [{
+                    extend: 'excel',
+                    filename: 'All Stationery Items',
+                    title: '',
+                    exportOptions: {
+                        columns: [0, 1, 2, 3, 4, 5, 6, 7]
+                    },
+                    customize: function (xlsx) {
+                        var sheet = xlsx.xl.worksheets['sheet1.xml'];
+                        $('row c[r^="A"]', sheet).each(function () {
+                            if ($('is t', this).text() != 'Id') {
+                                $(this).attr('s', '50');
+                            }
+                        });
+                        $('row c[r^="G"]', sheet).each(function () {
+                            if ($('is t', this).text() != 'Cost') {
+                                $(this).attr('s', '50');
+                                $(this).attr('s', '58');
+                            }
+                        });
+                        $('row c[r^="H"]', sheet).each(function () {
+                            if ($('is t', this).text() != 'Pack Size') {
+                                $(this).attr('s', '50');
+                            }
+                        });
+                        $('col', sheet).each(function () {
+                            $(this).attr('width', 25);
+                        });
+                    }
+                }],
+                columnDefs: [{
+                    targets: [0], visible: false
+                }]
+            });
+            $("#button").css("float", "right");
+            $("#button").find("button").css({ "background": "transparent url(/Images/Excel.png) no-repeat top", "background-size": "100%", "color": "yellow", "border": "1px solid black" });
+        });
+    </script>
+}

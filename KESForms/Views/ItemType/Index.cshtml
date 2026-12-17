@@ -1,0 +1,47 @@
+﻿@model IEnumerable<KESForms.Models.Catering.ItemType>
+@{
+    ViewBag.Title = "Item Types";
+}
+
+<h2>Item Types</h2>
+
+@Html.ActionLink("Create New", "Create")
+<br />
+<br />
+<table class="table table-condensed" id="itemtypes">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(m => m.Description)
+            </th>
+            <th>
+
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var itemType in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(m => itemType.Description)
+                </td>
+                <td>
+                    @Html.ActionLink("Edit", "Edit", new { id = itemType.Id }) | @Html.ActionLink("Delete", "Delete", new { id = itemType.Id })
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section scripts
+{
+    <script>
+        $(document).ready(function () {
+            $("#itemtypes").DataTable({
+                stateSave: true,
+                "order": [[0, "asc"]]
+            })
+        })
+    </script>
+}

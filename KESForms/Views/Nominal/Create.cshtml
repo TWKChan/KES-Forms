@@ -1,0 +1,31 @@
+﻿@model KESForms.Models.Nominal
+@{
+    ViewBag.Title = "Create Nominal";
+}
+
+<h2>Create Nominal</h2>
+
+@using (Html.BeginForm("Create", "Nominal", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-group">
+        @Html.LabelFor(m => m.Code)
+        @Html.TextBoxFor(m => m.Code, new { @class = "form-control" })
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.Description)
+        @Html.TextBoxFor(m => m.Description, new { @class = "form-control" })
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.InUse)
+        @Html.CheckBoxFor(m => m.InUse)
+    </div>
+    <br />
+    <button type="submit" class="btn-primary">Submit</button>
+}
+
+<div>
+    <br />
+    @Html.ActionLink("Back to Nominals", "Index", "Nominal")
+</div>

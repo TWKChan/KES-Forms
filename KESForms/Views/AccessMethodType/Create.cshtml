@@ -1,0 +1,21 @@
+﻿@model KESForms.Models.Facilities.AccessMethodType
+@{
+    ViewBag.Title = "Create Access Method Type";
+}
+
+<h2>Create Access Method Type</h2>
+
+@using (Html.BeginForm("Create", "AccessMethodType", Model, FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    <div class="form-group">
+        @Html.LabelFor(m => m.Type)
+        @Html.TextBoxFor(m => m.Type, new { @class = "form-control" })
+    </div>
+    <br />
+    <button type="submit" class="btn-primary">Submit</button>
+}
+
+<div>
+    @Html.ActionLink("Back to Types", "Index", "AccessMethodType")
+</div>

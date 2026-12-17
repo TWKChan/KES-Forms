@@ -1,0 +1,42 @@
+﻿@model KESForms.ViewModels.ServiceUserGroupViewModel
+@{
+    ViewBag.Title = "Edit User Group";
+}
+
+<h2>Edit User Group</h2>
+
+@using (Html.BeginForm("Edit", "UserGroup", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ServiceUserGroup.Id)
+    <div class="form-group">
+        @Html.LabelFor(m => m.ServiceUserGroup.Name)
+        @Html.TextBoxFor(m => m.ServiceUserGroup.Name, new { @class = "form-control" })
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.ServiceUserGroup.Description)
+        @Html.TextAreaFor(m => m.ServiceUserGroup.Description, new { @class = "form-control" })
+    </div>
+    <div class="form-group">
+        @Html.Label("Users")
+        @Html.DropDownListFor(m => m.ServiceUserId, Model.ServiceUsers, new { @id = "userlist" })
+    </div>
+    <br />
+    <button type="submit" class="btn-primary">Submit</button>
+}
+
+@section Scripts
+{
+    <script>
+        $("#userlist").select2({
+            multiple: true,
+            allowClear: true,
+            theme: "bootstrap",
+            width: "280px",
+            placeholder: "Select Users"
+        });
+        var rawUsers = '@Html.Raw(Json.Encode(Model.ServiceUserId))';
+        var users = JSON.parse(rawUsers);
+        $('#userlist').val(users).trigger('change');
+    </script>
+} 

@@ -1,0 +1,58 @@
+﻿@model KESForms.Models.Budget
+@{
+    ViewBag.Title = "Delete Budget";
+}
+
+<h2>Delete</h2>
+
+@using (Html.BeginForm("Delete", "Budget", Model, FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal">
+        <h3>Budget</h3>
+        <hr />
+
+        @Html.HiddenFor(b => b.Id)
+
+        <div class="form-group col-md-10">
+            <div style="width: 30%;">
+                @Html.LabelFor(b => b.Nominal)
+                @Html.DisplayFor(b => b.Nominal.Code, new { @style = "float: right;" })
+            </div>
+        </div>
+
+        <div class="form-group col-md-10">
+            <div style="width: 30%;">
+                @Html.LabelFor(b => b.Department)
+                @Html.DisplayFor(b => b.Department.Code, new { @style = "float: right;" })
+            </div>
+        </div>
+
+        <div class="form-group col-md-10">
+            <div style="width: 30%;">
+                @Html.LabelFor(b => b.BudgetHolder)
+                @Html.DisplayFor(b => b.BudgetHolder.FullName, new { @style = "float: right;" })
+            </div>
+        </div>
+
+        <div class="form-group col-md-10">
+            <div style="width: 30%;">
+                @Html.LabelFor(b => b.InUse)
+                @Html.CheckBoxFor(b => b.InUse, new { @style = "float: right;", @disabled = "disabled" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-10 col-md-offset-0">
+                <input type="submit" value="Confirm Delete" class="btn btn-default" />
+            </div>
+        </div>
+
+    </div>
+}
+
+<div>
+    <br />
+    @Html.ActionLink("Back to Budgets", "Index", "Budget")
+</div>

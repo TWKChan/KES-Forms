@@ -1,0 +1,152 @@
+﻿@model KESForms.ViewModels.ServiceUserUrlViewModel
+@{
+    ViewBag.Title = "Create User";
+}
+
+<h2>Create User</h2>
+
+@using (Html.BeginForm("Create", "User", Model, FormMethod.Post, new { @onSubmit = "return Validate(); return false;" }))
+{
+    @Html.AntiForgeryToken()
+    
+    <div class="form-group">
+        @Html.LabelFor(m => m.User.Initials)
+        @Html.TextBoxFor(m => m.User.Initials, new { @class = "form-control" })
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.User.FirstName)
+        @Html.TextBoxFor(m => m.User.FirstName, new { @class = "form-control", @id = "firstnameinput", @oninput = "FirstNameChange()" })
+        <span style="display: none; color: red;" id="firstnamespan">Please enter a first name.</span>
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.User.Surname)
+        @Html.TextBoxFor(m => m.User.Surname, new { @class = "form-control", @id = "surnameinput", @oninput = "SurnameChange()" })
+        <span style="display: none; color: red;" id="surnamespan">Please enter a surname.</span>
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.User.Email)
+        @if (ViewBag.Message == "Duplicate")
+        {
+            @Html.TextBoxFor(m => m.User.Email, new { @class = "form-control", @id = "emailinput" })
+        }
+        else if (Model.User == null | Model.User.Email == null | Html.ValidationMessageFor(u => u.User.Email).ToString() != "Please use a KES, Prep, PM or Holroyd Howe email address.")
+        {
+            @Html.TextBoxFor(m => m.User.Email, new { @class = "form-control", @id = "emailinput" })
+        }
+        else
+        {
+            @Html.TextBoxFor(m => m.User.Email, new { @class = "form-control", @readonly = "readonly", @style = "background: #F5F5F5;", @id = "emailinput" })
+        }
+        @Html.ValidationMessageFor(u => u.User.Email, null, new { @class = "text-danger" })
+    </div>
+    if (Model.UserRoles.Any(r => r.Role.Role == "Admin"))
+    {
+        <div class="form-group">
+            @if (Model.Roles != null)
+            {
+                foreach (var role in Model.Roles)
+                {
+                    <div class="checkbox">
+                        <label>
+                            <input type="checkbox" name="SelectedRoles" value="@role.Value"
+                                   @if (Model.SelectedRoles != null && Model.SelectedRoles.Contains(role.Value)) { <text> checked</text>
+                                } />@role.Text
+                            </label>
+                        </div>
+                    }
+                }
+        </div>
+        <div class="form-group">
+            <div class="checkbox">
+                <label>
+                    @Html.CheckBoxFor(m => m.User.ActiveUser)
+                    @Html.DisplayNameFor(m => m.User.ActiveUser)
+                </label>
+            </div>
+        </div>
+        <br />
+        <button type="submit" class="btn-primary">Submit</button>
+    }
+    else
+    {
+        <br />
+        <button type="submit" class="btn-primary">Submit</button>
+        <div class="form-group" style="visibility: hidden;">
+            @if (Model.Roles != null)
+            {
+                foreach (var role in Model.Roles)
+                {
+                    <div class="checkbox">
+                        <label>
+                            <input type="checkbox" name="SelectedRoles" value="@role.Value"
+                                   @if (Model.SelectedRoles != null && Model.SelectedRoles.Contains(role.Value)) { <text> checked</text>
+                                } />@role.Text
+                            </label>
+                        </div>
+                    }
+                }
+        </div>
+        <div class="form-group" style="visibility: hidden;">
+            @Html.CheckBoxFor(m => m.User.ActiveUser)
+        </div>
+    }
+    @Html.HiddenFor(m => m.Url)
+}
+
+<div>
+    <br />
+    @Html.ActionLink("Back to Users", "Index", "User")
+</div>
+
+@section Scripts
+{
+    
+    <script>
+        $(document).ready(function () {
+            var message = '@(ViewBag.Message)';
+            if (message.length > 1) {
+                swal('Error: Email address already exists.', '', 'error');
+            }
+        });
+        function FirstNameChange() {
+            if (!$("#firstnameinput").val()) {
+                document.getElementById("firstnamespan").style.display = "inline-block";
+            }
+            else {
+                document.getElementById("firstnamespan").style.display = "none";
+            }
+        };
+        function SurnameChange() {
+            if (!$("#surnameinput").val()) {
+                document.getElementById("surnamespan").style.display = "inline-block";
+            }
+            else {
+                document.getElementById("surnamespan").style.display = "none";
+            }
+        };
+        function Validate() {
+            var error = "";
+            if (!$("#emailinput").val().includes('kes.school') && !$("#emailinput").val().includes('sodexo.com') &&
+                !$("#emailinput").val().includes('@@ionos') && !$("#emailinput").val().includes('@@isams') &&
+                !$("#emailinput").val().includes('kesgmail.net') && !$("#emailinput").val().includes('kes-prep.school') &&
+                !$("#emailinput").val().includes('princesmeadschool.org.uk') && !$("#emailinput").val().includes('kes.hants')
+                && !$("#emailinput").val().includes('holroydhowe')
+            ) {
+                error += 'Please use a KES, KES Prep, Prince\'s Mead or Holroyd Howe email address.\n';
+            }
+            if (!$("#firstnameinput").val()) {
+                error += 'Please enter a first name.\n';
+            }
+            if (!$("#surnameinput").val()) {
+                error += 'Please enter a surname.\n';
+            }
+            if (!error) {
+                return true;
+            }
+            else {
+                swal(error, '', 'info');
+                return false;
+            }
+        }
+    </script>
+}

@@ -1,0 +1,59 @@
+﻿@model IEnumerable<KESForms.Models.Department>
+@{
+    ViewBag.Title = "Departments";
+}
+
+<h2>Departments</h2>
+
+@Html.ActionLink("Create New", "Create")
+<br />
+<br />
+<table class="table table-condensed" id="departments">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(m => m.Code)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.Description)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.InUse)
+            </th>
+            <th>
+
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var department in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(u => department.Code)
+                </td>
+                <td>
+                    @Html.DisplayFor(u => department.Description)
+                </td>
+                <td>
+                    @Html.CheckBoxFor(u => department.InUse, new { @disabled = "disabled" })
+                </td>
+                <td>
+                    @Html.ActionLink("Edit", "Edit", new { id = department.Id }) | @Html.ActionLink("Delete", "Delete", new { id = department.Id })
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section scripts
+{
+    <script>
+        $(document).ready(function () {
+            $("#departments").DataTable({
+                stateSave: true,
+                "order": [[0, "asc"]]
+            })
+        })
+    </script>
+}

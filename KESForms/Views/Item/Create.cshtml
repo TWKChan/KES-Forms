@@ -1,0 +1,44 @@
+﻿@model KESForms.ViewModels.ItemItemTypeViewModel
+@{
+    ViewBag.Title = "Create Item";
+}
+
+<h2>Create Item</h2>
+
+@using (Html.BeginForm("Create", "Item", Model, FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(null, new { @class = "text-danger" })
+
+    <div class="form-group">
+        @Html.LabelFor(i => i.Item.Description)
+        @Html.TextBoxFor(i => i.Item.Description, new { @class = "form-control" })
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(i => i.Item.ItemType)
+        @Html.DropDownListFor(i => i.ItemTypeId, Model.ItemTypes, "Select a Item Type", new { @class = "form-control" })
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(i => i.Item.PupilPrice)
+        @Html.TextBoxFor(i => i.Item.PupilPrice, "{0:C}", new { @class = "form-control" })
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(i => i.Item.StaffPrice)
+        @Html.TextBoxFor(i => i.Item.StaffPrice, "{0:C}", new { @class = "form-control" })
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(i => i.Item.Notes)
+        @Html.TextBoxFor(i => i.Item.Notes, new { @class = "form-control" })
+    </div>
+    <br />
+    <button type="submit" class="btn-primary">Submit</button>
+}
+
+<div>
+    <br />
+    @Html.ActionLink("Back to Items", "Index", "Item")
+</div>

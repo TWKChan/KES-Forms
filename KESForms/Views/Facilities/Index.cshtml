@@ -1,0 +1,122 @@
+﻿@using Microsoft.AspNet.Identity
+@model KESForms.ViewModels.Facilities.FacilitiesRequestsViewModel
+@{
+    ViewBag.Title = "Facilities Requirements Requests";
+}
+
+<h2>Facilities Requests</h2>
+
+@Html.ActionLink("Create New", "Create")
+<br />
+<br />
+<table class="table table-condensed" id="requests">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(m => m.Requests.First().Event)
+            </th>
+            <th>
+                Next Event Date
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.Requests.First().SubmissionDateTime)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.Requests.First().SubmittedBy)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.Requests.First().Cancelled)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.Requests.First().Draft)
+            </th>
+            <th>
+
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var request in Model.Requests)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(u => request.Event)
+                </td>
+                <td data-order="@(Model.Dates.Where(d => d.Id == request.Id).FirstOrDefault() == null ? DateTime.MaxValue.Ticks : Model.Dates.Where(d => d.Id == request.Id).FirstOrDefault().Ticks)">
+                    @if (Model.Dates.Where(d => d.Id == request.Id).Count() != 0 && Model.Dates.Where(d => d.Id == request.Id).FirstOrDefault().Date.HasValue)
+                    {
+                        @(((DateTime)Model.Dates.Where(d => d.Id == request.Id).FirstOrDefault().Date).ToString("dd/MM/yyy"))
+                    }
+                    else
+                    {
+                        if (request.EventStartDateTime != null)
+                        {
+                            @(((DateTime)request.EventStartDateTime).ToString("dd/MM/yyyy"))
+                        }
+                    }
+                </td>
+                <td data-order="@(request.SubmissionDateTime.Ticks)">
+                    @(request.SubmissionDateTime.ToString("dd/MM/yyyy"))
+                </td>
+                <td>
+                    @Html.DisplayFor(u => request.SubmittedBy.Initials)
+                </td>
+                <td>
+                    @Html.CheckBoxFor(u => request.Cancelled, new { @disabled = "disabled" })
+                </td>
+                <td data-order="@(request.Draft ? 0 : 1)">
+                    @Html.CheckBoxFor(u => request.Draft, new { @disabled = "disabled" })
+                </td>
+                <td>
+                    @if (!request.Cancelled && !request.Draft && !(bool)ViewBag.SubmitRole)
+                    {
+                        <a onclick="Confirm(@(request.Id))">Cancel Booking</a>
+                        @(" | ");
+                    }
+                    @if (Model.Roles.Any(r => r.Role.Role == "Admin") | Model.Roles.Any(r => r.Role.Role == "Facilities"))
+                    {
+                        @(Html.ActionLink("View", "Edit", new { id = request.Id }))
+                        @(" | ");
+                        @(Html.ActionLink("Copy", "Copy", new { id = request.Id }))
+                    }
+                    else
+                    {
+                        @(Html.ActionLink("View", "Edit", new { id = request.Id }))
+                        @(" | ");
+                        @(Html.ActionLink("Copy", "Copy", new { id = request.Id }))
+                    }
+                    @if (Model.Roles.Any(r => r.Role.Role == "Admin") | (request.Draft && request.SubmittedBy.Id == ViewBag.UserId))
+                    {
+                        @(" | ");
+                        @(Html.ActionLink("Delete", "Delete", new { id = request.Id }))
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section scripts
+{
+    <script>
+        $(document).ready(function () {
+            $("#requests").DataTable({
+                stateSave: true,
+                "order": [[2, "desc"], [1, "asc"]]
+            })
+        })
+        function Confirm(i) {
+            swal({
+                title: "Are you sure you want to cancel this request?",
+                showCancelButton: true,
+                confirmButtonText: 'Yes',
+                cancelButtonText: 'No',
+                icon: 'warning'
+            }, function (isConfirm) {
+                if (isConfirm) {
+                    window.location.href = "/Facilities/Cancel/" + i;
+                }
+            });
+        }
+    </script>
+}

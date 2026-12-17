@@ -1,0 +1,351 @@
+﻿@model KESForms.ViewModels.Stationery.NewStationeryRequestViewModel
+@{
+    ViewBag.Title = "New Stationery Request";
+}
+
+
+<h2 id="header">New Stationery Request</h2>
+
+@using (Html.BeginForm("Create", "Stationery", Model, FormMethod.Post, new { onsubmit = "return SubmitRequest(this); return false", @id = "requestform" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="form-group">
+        @Html.LabelFor(m => m.Request.Reference)
+        @Html.TextBoxFor(m => m.Request.Reference, new { @class = "form-control", @id = "requestref" })
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.Request.Budget)
+        @Html.DropDownListFor(m => m.BudgetId, Model.Budgets, "Select a Budget", new { @class = "form-control", @id = "requestbudget" })
+    </div>
+    <div class="form-group row-no-gutters">
+        <div id="selectitemdiv">
+            <table class="table-condensed">
+                <thead>
+                    <tr>
+                        <th>
+                            Types
+                        </th>
+                        <th>
+                            Items
+                        </th>
+                        <th id="quantitytitle" style="visibility: hidden;">
+                            Quantity
+                        </th>
+                        <th id="notestitle" style="visibility: hidden;">
+                            Notes
+                        </th>
+                        <th id="detailstitle" style="visibility: hidden;">
+                            Details
+                        </th>
+                        <th id="additemtitle" style="visibility: hidden;">
+
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            @Html.DropDownListFor(m => m.ItemTypeId, Model.ItemTypes, "Select a Type", new { @class = "form-control", @id = "typeselect" })
+                        </td>
+                        <td>
+                            @Html.DropDownListFor(m => m.ItemId, Model.Items, "Select an Item", new { @class = "form-control", @id = "itemselect" })
+                        </td>
+                        <td id="quantitycell" style="visibility: hidden;">
+                            <input id="quantity" class="form-control" type="number" placeholder="Enter a quantity" />
+                        </td>
+                        <td id="notescell" style="visibility: hidden;">
+                            <input id="notes" class="form-control" type="text" placeholder="Enter any notes" />
+                        </td>
+                        <td id="detailscell" style="visibility: hidden;">
+                            <input type="button" class="btn-link" value="Details" onclick="ViewDetails()" />
+                        </td>
+                        <td id="additemcell" style="visibility: hidden;">
+                            <input type="button" class="btn btn-primary" value="Add Item" onclick="AddItem()" style="width: fit-content;" />
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div id="itemdetails" title="Details" style="display: none; width: 325px;">
+            <label>Item</label><h6 id="itemname" style="margin-top: 0px;"></h6>
+            <label>Type</label><h6 id="itemtype" style="margin-top: 0px;"></h6>
+            <label>Description</label><h6 id="itemdescription" style="margin-top: 0px;"></h6>
+            <label>Cost</label><h6 id="itemcost" style="margin-top: 0px;"></h6>
+            <label>Supplier</label><h6 id="itemsupplier" style="margin-top: 0px;"></h6>
+            <div style="word-break: break-all;">
+                <label>URL</label><h6 style="margin-top: 0px;"><a style="color: aqua;" id="itemurl" href="" target="_blank" rel="noreferrer noopener"></a></h6>
+            </div>
+        </div>
+        <div>
+            <table class="table" id="items" style="display: none">
+                <thead>
+                    <tr>
+                        <th>
+                            Item
+                        </th>
+                        <th>
+                            Quantity
+                        </th>
+                        <th>
+                            Notes
+                        </th>
+                        <th>
+                            Total Price
+                        </th>
+                        <th>
+
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="form-group" style="margin-top: 10px; text-align: center;" id="submitbuttondiv">
+        <button type="submit" class="btn-primary" style="font-size: large;">Submit</button>
+    </div>
+}
+
+@section Scripts
+{
+    
+    
+    <script>
+        $(document).ready(function () {
+            var rawRoles = '@Html.Raw(Json.Encode(Model.Roles))';
+            var roles = JSON.parse(rawRoles);
+            var rawItems = '@Html.Raw(Json.Encode(Model.ItemList))';
+            var items = JSON.parse(rawItems);
+            var rawFormItems = '@Html.Raw(Model.RequestItems)';
+            var formItems = JSON.parse(rawFormItems);
+            var tblrows = $("#items").find("tbody").find("tr").length + 1;
+            for (var i = 0; i < formItems.length; i++) {
+                var item = items.find(x => x.Item.toString() == formItems[i].Item);
+                $("#items").find("tbody").append(
+                    '<tr id="itemrow' + tblrows + '"><td>' + formItems[i].Item + '</td><td><input type=number value=' + formItems[i].Quantity + ' /></td><td>' + formItems[i].Notes + '</td><td>' + (parseInt(formItems[i].Quantity) * (item.Cost / item.PackSize)).toFixed(2) + '</td><td><input id="itemdeletebut' + tblrows + '" type="button" class="btn-link" value="Delete" onclick=DeleteItem(' + tblrows + ') /></td></tr>'
+                );
+                tblrows = tblrows + 1;
+            }
+            var rawFormNewItems = '@Html.Raw(Model.NewItems)';
+            var formNewItems = JSON.parse(rawFormNewItems);
+            var tblrows = $("#items").find("tbody").find("tr").length + 1;
+            for (var i = 0; i < formNewItems.length; i++) {
+                if (roles.includes("Admin") | roles.includes("Stationery")) {
+                    $("#items").find("tbody").append(
+                        '<tr name="newitem" id="itemrow' + tblrows + '"><td>' + '<input id="newitemname' + tblrows + '" class="form-control" type="text" placeholder="Item Name" value="' + formNewItems[i].Item + '" />' + '</td><td><input type=number value=' + formNewItems[i].Quantity + ' /></td><td>' + formNewItems[i].Notes + '</td><td>' + '<input id="newitemcost' + tblrows + '" class="form-control" type="number" step="0.01" placeholder="Cost per Item" />' + '</td><td><input id="itemdeletebut' + tblrows + '" type="button" class="btn-link" value="Delete" onclick=DeleteItem(' + tblrows + ') /></td></tr>'
+                    );
+                }
+                else {
+                    $("#items").find("tbody").append(
+                        '<tr name="newitem" id="itemrow' + tblrows + '"><td>' + '<input id="newitemname' + tblrows + '" readonly="readonly" class="form-control" type="text" placeholder="Item Name" value="' + 'New Item' + '" /></td><td><input type=number value=' + formNewItems[i].Quantity + ' /></td><td>' + formNewItems[i].Notes + '</td><td></td><td><input id="itemdeletebut' + tblrows + '" type="button" class="btn-link" value="Delete" onclick=DeleteItem(' + tblrows + ') /></td></tr>'
+                    );
+                }
+                tblrows = tblrows + 1;
+            }
+            if (document.getElementById("items").style.display == "none" && tblrows > 1) {
+                document.getElementById("items").style.display = "block";
+            }
+            $("#requestbudget").select2({
+                allowClear: false,
+                closeOnSelect: true, theme: "bootstrap"
+                
+            });
+            var selectHtml = $("#itemselect").html();
+            $("#typeselect").select2({
+                allowClear: false,
+                closeOnSelect: true, theme: "bootstrap"
+                
+            });
+            $("#itemselect").select2({
+                allowClear: false,
+                closeOnSelect: true, theme: "bootstrap"
+                
+            });
+            $("#typeselect").change(function () {
+                var selection = $("#typeselect").val();
+                var select = $("#itemselect");
+                select.html(selectHtml);
+                if (selection.length > 1 && selection != "All Items" & selection != "New Item") {
+                    var optGroup = $('optgroup[label="' + selection + '"]')[0].outerHTML;
+                    select.html(optGroup);
+                    $("#itemselect").select2({
+                        allowClear: false,
+                        closeOnSelect: true, theme: "bootstrap"
+                        
+                    });
+                    $("#itemselect").append(new Option("Select an Item", null, true, true));
+                    $("#itemselect").trigger('change');
+                }
+                else if (selection == "New Item") {
+                    $("#itemselect").select2({
+                        allowClear: false,
+                        closeOnSelect: true, theme: "bootstrap"
+                        
+                    });
+                    $("#itemselect").empty();
+                    $("#itemselect").append(new Option("Select an Item", null, false, false));
+                    $("#itemselect").append(new Option("New Item", "New Item", true, true));
+                    $("#itemselect").trigger('change');
+                }
+                else {
+                    $("#itemselect").select2({
+                        allowClear: false,
+                        closeOnSelect: true, theme: "bootstrap"
+                        
+                    });
+                    $("#itemselect").trigger('change');
+                }
+            });
+        });
+        $("#itemselect").change(function () {
+            if ($(this).val().length > 0 && $(this).val() != "null" && $(this).val() != null) {
+                document.getElementById("quantitytitle").style.visibility = "visible";
+                document.getElementById("notestitle").style.visibility = "visible";
+                document.getElementById("additemtitle").style.visibility = "visible";
+                document.getElementById("quantitycell").style.visibility = "visible";
+                document.getElementById("notescell").style.visibility = "visible";
+                if ($(this).val() != "New Item") {
+                    document.getElementById("detailstitle").style.visibility = "visible";
+                    document.getElementById("detailscell").style.visibility = "visible";
+                }
+                document.getElementById("additemcell").style.visibility = "visible";
+            } else {
+                document.getElementById("quantitytitle").style.visibility = "hidden";
+                document.getElementById("notestitle").style.visibility = "hidden";
+                document.getElementById("detailstitle").style.visibility = "hidden";
+                document.getElementById("additemtitle").style.visibility = "hidden";
+                document.getElementById("quantitycell").style.visibility = "hidden";
+                document.getElementById("notescell").style.visibility = "hidden";
+                document.getElementById("detailscell").style.visibility = "hidden";
+                document.getElementById("additemcell").style.visibility = "hidden";
+            }
+        });
+        function ViewDetails() {
+            var rawItems = '@Html.Raw(Json.Encode(Model.ItemList))';
+            var items = JSON.parse(rawItems);
+            var item = items.find(x => x.Id.toString() == $("#itemselect").val());
+            var formatter = new Intl.NumberFormat('en-UK', {
+                style: 'currency',
+                currency: 'GBP'
+            });
+            $("#itemname").text(item.Item);
+            $("#itemtype").text(item.Type.Type);
+            $("#itemdescription").text(item.Description);
+            $("#itemcost").text(formatter.format(item.Cost));
+            $("#itemsupplier").text(item.Supplier.Name);
+            $("#itemurl").attr("href", item.URL);
+            $("#itemurl").text(item.URL);
+            $("#itemdetails").dialog();
+        }
+        function AddItem() {
+            var rawItems = '@Html.Raw(Json.Encode(Model.ItemList))';
+            var items = JSON.parse(rawItems);
+            var item = items.find(x => x.Id.toString() == $("#itemselect").val());
+            var rawRoles = '@Html.Raw(Json.Encode(Model.Roles))';
+            var roles = JSON.parse(rawRoles);
+            if (document.getElementById("items").style.display == "none") {
+                document.getElementById("items").style.display = "block";
+            }
+            var tblrows = $("#items").find("tbody").find("tr").length + 1;
+            if (item != null) {
+                $("#items").find("tbody").append(
+                    '<tr id="itemrow' + tblrows + '"><td>' + item.Item + '</td><td><input type=number value=' + $("#quantity").val().trim() + ' /></td><td>' + $("#notes").val().trim() + '</td><td>' + ($("#quantity").val().trim() * (item.Cost / item.PackSize)).toFixed(2) + '</td><td><input id="itemdeletebut' + tblrows + '" type="button" class="btn-link" value="Delete" onclick=DeleteItem(' + tblrows + ') /></td></tr>'
+                );
+            }
+            else {
+                if (roles.includes("Admin") | roles.includes("Stationery")) {
+                    $("#items").find("tbody").append(
+                        '<tr name="newitem" id="itemrow' + tblrows + '"><td>' + '<input id="newitemtitle' + tblrows + '" class="form-control" type="text" placeholder="Item Name" />' + '</td><td><input type=number value=' + $("#quantity").val().trim() + ' /></td><td>' + $("#notes").val().trim() + '</td><td>' + '<input id="newitemcost' + tblrows + '" class="form-control" type="number" step="0.01" placeholder="Cost per Item" />' + '</td><td><input id="itemdeletebut' + tblrows + '" type="button" class="btn-link" value="Delete" onclick=DeleteItem(' + tblrows + ') /></td></tr>'
+                    );
+                }
+                else {
+                    $("#items").find("tbody").append(
+                        '<tr name="newitem" id="itemrow' + tblrows + '"><td>' + '<input id="newitemtitle' + tblrows + '" class="form-control" type="text" placeholder="Item Name" readonly="readonly" value="' + $("#itemselect").val() + '" /></td><td><input type=number value=' + $("#quantity").val().trim() + ' /></td><td>' + $("#notes").val().trim() + '</td><td></td><td><input id="itemdeletebut' + tblrows + '" type="button" class="btn-link" value="Delete" onclick=DeleteItem(' + tblrows + ') /></td></tr>'
+                    );
+                }
+            }
+            if ($("#typeselect").val() != "All Items" && $("#typeselect").val().length > 1) {
+                $("#itemselect").val("null");
+            }
+            else {
+                $("#itemselect").val(null);
+            }
+            $("#itemselect").trigger('change');
+            $("#typeselect").val(null);
+            $("#typeselect").trigger('change');
+            $("#quantity").val(null);
+            $("#notes").val(null);
+        }
+        function DeleteItem(e) {
+            document.getElementById("itemrow" + e).remove();
+            var tblrows = $("#items").find("tbody").find("tr").length;
+            if (tblrows == 0) {
+                document.getElementById("items").style.display = "none"
+            }
+        }
+        function SubmitRequest(scope) {
+            var errors = '';
+            var reference = $('#requestref').val();
+            if (reference.length == 0) {
+                errors += 'Please enter a reference.\n';
+            }
+            var budget = $('#requestbudget').val();
+            if (budget.length == 0) {
+                errors += 'Please select a budget.\n';
+            }
+            var itemsrows = $("#items").find("tbody").find("tr").length;
+            if (itemsrows == 0) {
+                errors += 'Please add an item.\n'
+            }
+            if (reference.length > 0 && budget.length > 0 && itemsrows > 0) {
+                var tableitems = $("#items");
+                var items = "";
+                var newitems = ""
+                tableitems.find("tbody").find("tr").each(function () {
+                    if (this.getAttribute('name') == 'newitem') {
+                        newitems = newitems + '{"Item": "' + $(this).find("td:eq(0) input[type='text']").val() + '", "Quantity": "' + $(this).find("td:eq(1) input[type='number']").val() + '", "Notes": "' + $(this).find("td:eq(2)").text().trim() + '", "Cost": "' + $(this).find("td:eq(3) input[type='number']").val() + '"},'
+                    }
+                    else {
+                        items = items + '{"Item": "' + $(this).find("td:eq(0)").text().trim() + '", "Quantity": "' + $(this).find("td:eq(1) input[type='number']").val() + '", "Notes": "' + $(this).find("td:eq(2)").text().trim() + '"},'
+                    }
+                });
+                if (items != "" && items != '{"Item": "", "Quantity": "", "Notes": ""},') {
+                    items = "[" + items.substring(0, items.length - 1) + "]";
+                }
+                else {
+                    items = "[]";
+                }
+                if (newitems != "" && newitems != '{"Item": "", "Quantity": "", "Notes": "", "Cost": ""},') {
+                    newitems = "[" + newitems.substring(0, newitems.length - 1) + "]";
+                }
+                else {
+                    newitems = "[]";
+                }
+                $("#requestform").append(
+                    '<div class="form-group"><input name="RequestItems" type="hidden" id="requestitemstext"></div>'
+                );
+                $("#requestitemstext").val(items);
+                $("#requestform").append(
+                    '<div class="form-group"><input name="NewItems" type="hidden" id="newitemstext"></div>'
+                );
+                $("#newitemstext").val(newitems);
+                return true;
+            }
+            else {
+                swal(errors.trim(), '', 'info');
+                return false;
+            }
+        }
+        $(document).on('input', function (event) {
+            if (event.target.parentElement.parentElement.id.includes('itemrow')) {
+                var tablerow = $(event.target.parentElement.parentElement)
+                var rawItems = '@Html.Raw(Json.Encode(Model.ItemList))';
+                var items = JSON.parse(rawItems);
+                var item = items.find(x => x.Item == tablerow.find("td:eq(0)").text().trim());
+                var quant = $(event.target).val();
+                tablerow.find("td:eq(3)").text((quant * (item.Cost / item.PackSize)).toFixed(2));
+            }
+        });
+    </script>
+}

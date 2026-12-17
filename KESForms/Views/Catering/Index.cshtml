@@ -1,0 +1,182 @@
+﻿@using Microsoft.AspNet.Identity
+@model KESForms.ViewModels.Catering.CateringHomeOrdersViewModel
+@{
+    ViewBag.Title = "Catering Requests";
+}
+
+<h2>Catering Requests</h2>
+
+@Html.ActionLink("Create New", "Create")
+<br />
+<br />
+<table class="table table-condensed" id="requests">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(r => r.Requests.First().Request.Event)
+            </th>
+            <th>
+                @Html.DisplayNameFor(r => r.Requests.First().Request.SubmissionDateTime)
+            </th>
+            <th>
+                Next Event Date
+            </th>
+            <th>
+                @Html.DisplayNameFor(r => r.Requests.First().Request.EventLocation)
+            </th>
+            <th>
+                @Html.DisplayNameFor(r => r.Requests.First().Request.LabourRequired)
+            </th>
+            <th>
+                @Html.DisplayNameFor(r => r.Requests.First().Request.SubmittedBy)
+            </th>
+            <th>
+                @Html.DisplayNameFor(r => r.Requests.First().Request.Budget.BudgetHolder)
+            </th>
+            <th>
+                @Html.DisplayNameFor(r => r.Requests.First().Request.Approval)
+            </th>
+            <th>
+                @Html.DisplayNameFor(r => r.Requests.First().TotalCost)
+            </th>
+            <th>
+
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var request in Model.Requests)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(r => request.Request.Event)
+                </td>
+                <td data-order="@(request.Request.SubmissionDateTime.Ticks)">
+                    @string.Format("{0:dd/MM/yyyy}", request.Request.SubmissionDateTime)
+                </td>
+                <td data-order="@(Model.Dates.Where(d => d.Id == request.Request.Id).FirstOrDefault() == null ? DateTime.MaxValue.Ticks : Model.Dates.Where(d => d.Id == request.Request.Id).FirstOrDefault().Ticks)">
+                    @if (Model.Dates.Where(d => d.Id == request.Request.Id).Count() != 0 && Model.Dates.Where(d => d.Id == request.Request.Id).FirstOrDefault().Date.HasValue)
+                    {
+                        @(((DateTime)Model.Dates.Where(d => d.Id == request.Request.Id).FirstOrDefault().Date).ToString("dd/MM/yyy"))
+                    }
+                    else
+                    {
+                        if (request.Request.EventStartDateTime != null)
+                        {
+                            @(((DateTime)request.Request.EventStartDateTime).ToString("dd/MM/yyyy"))
+                        }
+                    }
+                </td>
+                <td>
+                    @Html.DisplayFor(r => request.Request.EventLocation)
+                </td>
+                <td>
+                    @Html.CheckBoxFor(r => request.Request.LabourRequired, new { @disabled = "disabled" })
+                </td>
+                <td>
+                    @Html.DisplayFor(r => request.Request.SubmittedBy.Initials)
+                </td>
+                <td>
+                    @Html.DisplayFor(r => request.Request.Budget.BudgetHolder.Initials)
+                </td>
+                <td>
+                    @Html.DisplayFor(r => request.Request.Approval.Level)
+                </td>
+                <td>
+                    @Html.DisplayFor(r => request.TotalCost)
+                </td>
+                <td>
+                    @(Html.ActionLink("View", "Edit", new { id = request.Request.Id }))
+                    @(" | ")
+                    @if (request.Request.Approval.Level != "Draft" && ((request.Request.Budget.BudgetHolder.Id == request.User.Id && (request.Request.Approval.Level == "Sodexo Approved") | request.Request.Approval.Level == "Holroyd Howe Approved") | ((request.Role == "Sodexo" || request.Role == "Holroyd Howe") && request.Request.Approval.Level == "Submitted") | (request.Role == "Finance" && request.Request.Approval.Level == "Budget Holder Approved") | (request.Role == "Bursar" && request.Request.Approval.Level == "Finance Approved")))
+                    {
+                        <a onclick="ConfirmApprove(@(request.Request.Id))">Approve</a>
+                        @(" | ");
+                    }
+                    @if (request.Request.Approval.Level != "Not Approved" && request.Request.Approval.Level != "Cancelled" && request.Request.Approval.Level != "Draft" && (request.Role == "Admin" | request.User.Id == request.Request.SubmittedBy.Id) && request.NextDate == "Yes")
+                    {
+                        <a onclick="ConfirmCancel(@(request.Request.Id))">Cancel Booking</a>
+                        @(" | ");
+                    }
+                    @if (request.Role == "Admin")
+                    {
+                        @(Html.ActionLink("Copy", "Copy", new { id = request.Request.Id }));
+                        @(" | ");
+                        @(Html.ActionLink("Audit", "Audit", new { id = request.Request.Id }));
+                        if (request.Request.Approval.Level != "Draft" && request.Request.Approval.Level != "Not Approved" && request.Request.Approval.Level != "Cancelled" && request.Request.Approval.Level != "Fully Approved")
+                        {
+                            @(" | ");
+                            @(Html.ActionLink("Resend Authorisation", "ResendAuthorisation", new { cid = request.Request.Id }));
+                        }
+                    }
+                    else if (request.Role == "Finance")
+                    {
+                        @(Html.ActionLink("Audit", "Audit", new { id = request.Request.Id }));
+                        @(" | ");
+                        @(Html.ActionLink("Copy", "Copy", new { id = request.Request.Id }));
+                    }
+                    else if ((bool)ViewBag.SubmitRole && request.Request.Approval.Level == "Fully Approved")
+                    {
+                        @(Html.ActionLink("Copy", "Copy", new { id = request.Request.Id }));
+                    }
+                    else
+                    {
+                        @(Html.ActionLink("Copy", "Copy", new { id = request.Request.Id }));
+                    }
+                    @if (request.Role == "Admin" | (request.Request.Approval.Level == "Draft" && request.Request.SubmittedBy.Id == ViewBag.UserId))
+                    {
+                        @(" | ");
+                        @(Html.ActionLink("Delete", "Delete", new { id = request.Request.Id }));
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section scripts
+{
+    <script>
+        $(document).ready(function () {
+            $("#requests").DataTable({
+                //stateSave: true,
+                "aaSorting": [],
+                //"order": [[1, "desc"]],
+                "aoColumnDefs": [
+                    { "bSortable": false, "aTargets": [9] },
+                    { "bSearchable": false, "aTargets": [9] }
+                ],
+            })
+            var message = '@(ViewBag.Message)';
+            if (message == 'Authorisation Email has been sent.') {
+                swal(message, '', 'info');
+            }
+        })
+        function ConfirmCancel(i) {
+            swal({
+                title: "Are you sure you want to cancel this request?",
+                showCancelButton: true,
+                confirmButtonText: 'Yes',
+                cancelButtonText: 'No',
+                icon: 'warning'
+            }, function (isConfirm) {
+                if (isConfirm) {
+                    window.location.href = "/Catering/Cancel/" + i;
+                }
+            });
+        }
+        function ConfirmApprove(i) {
+            swal({
+                title: "Are you sure you want to approve this request?",
+                showCancelButton: true,
+                confirmButtonText: 'Yes',
+                cancelButtonText: 'No',
+                icon: 'warning'
+            }, function (isConfirm) {
+                if (isConfirm) {
+                    window.location.href = "/Catering/ApproveLink/" + i;
+                }
+            });
+        }
+    </script>
+}

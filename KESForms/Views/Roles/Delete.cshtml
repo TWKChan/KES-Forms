@@ -1,0 +1,44 @@
+﻿@model KESForms.Models.ServiceUserRole
+@{
+    ViewBag.Title = "Delete Role";
+}
+
+<h2>Delete</h2>
+
+@using (Html.BeginForm("Delete", "Roles", Model, FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal">
+        <h3>Role</h3>
+        <hr />
+
+        @Html.HiddenFor(r => r.Id)
+
+        <div class="form-group col-md-10">
+            <div style="width: 30%;">
+                @Html.LabelFor(r => r.Role)
+                @Html.DisplayFor(r => r.Role, new { @style = "float: right;" })
+            </div>
+        </div>
+
+        <div class="form-group col-md-10">
+            <div style="width: 30%;">
+                @Html.LabelFor(r => r.InUse)
+                @Html.CheckBoxFor(r => r.InUse, new { @style = "float: right;", @disabled = "disabled" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-10 col-md-offset-0">
+                <input type="submit" value="Confirm Delete" class="btn btn-default" />
+            </div>
+        </div>
+
+    </div>
+}
+
+<div>
+    <br />
+    @Html.ActionLink("Back to Nominals", "Index", "Nominal")
+</div>

@@ -1,0 +1,65 @@
+﻿@model KESForms.Models.ServiceUser
+@{
+    ViewBag.Title = "Delete User";
+}
+
+<h2>Delete</h2>
+
+@using (Html.BeginForm("Delete", "User", Model, FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal">
+        <h3>User</h3>
+        <hr />
+
+        @Html.HiddenFor(u => u.Id)
+
+        <div class="form-group col-md-10">
+            <div style="width: 30%;">
+                @Html.LabelFor(u => u.FirstName)
+                @Html.DisplayFor(u => u.FirstName, new { @style = "float: right;" })
+            </div>
+        </div>
+
+        <div class="form-group col-md-10">
+            <div style="width: 30%;">
+                @Html.LabelFor(u => u.Surname)
+                @Html.DisplayFor(u => u.Surname, new { @style = "float: right;" })
+            </div>
+        </div>
+
+        <div class="form-group col-md-10">
+            <div style="width: 30%;">
+                @Html.LabelFor(u => u.Initials)
+                @Html.DisplayFor(u => u.Initials, new { @style = "float: right;" })
+            </div>
+        </div>
+
+        <div class="form-group col-md-10">
+            <div style="width: 30%;">
+                @Html.LabelFor(u => u.Email)
+                @Html.DisplayFor(u => u.Email, new { @style = "float: right;" })
+            </div>
+        </div>
+
+        <div class="form-group col-md-10">
+            <div style="width: 30%;">
+                @Html.LabelFor(u => u.ActiveUser)
+                @Html.CheckBoxFor(u => u.ActiveUser, new { @style = "float: right;", @disabled = "disabled" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-10 col-md-offset-0">
+                <input type="submit" value="Confirm Delete" class="btn btn-default" />
+            </div>
+        </div>
+
+    </div>
+}
+
+<div>
+    <br />
+    @Html.ActionLink("Back to Users", "Index", "User")
+</div>

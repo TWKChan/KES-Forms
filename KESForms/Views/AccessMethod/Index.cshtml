@@ -1,0 +1,53 @@
+﻿@model IEnumerable<KESForms.Models.Facilities.AccessMethod>
+@{
+    ViewBag.Title = "Access Methods";
+}
+
+<h2>Access Methods</h2>
+
+@Html.ActionLink("Create New", "Create")
+<br />
+<br />
+<table class="table-condensed" style="width: 100%;" id="accessMethodTable">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(m => m.Method)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.AccessMethodType)
+            </th>
+            <th>
+
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var type in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(m => type.Method)
+                </td>
+                <td>
+                    @Html.DisplayFor(m => type.AccessMethodType.Type)
+                </td>
+                <td>
+                    @Html.ActionLink("Edit", "Edit", new { id = type.Id }) | @Html.ActionLink("Delete", "Delete", new { id = type.Id })
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section scripts
+{
+    <script>
+        $(document).ready(function () {
+            $("#accessMethodTable").DataTable({
+                stateSave: true,
+                "order": [[0, "asc"]]
+            })
+        })
+    </script>
+}

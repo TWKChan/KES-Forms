@@ -1,0 +1,231 @@
+﻿@model KESForms.ViewModels.RejectRequestViewModel
+@{
+    ViewBag.Title = "Delete";
+}
+
+<h2>Confirm Deletion</h2>
+<br />
+<div class="row">
+    <div class="col-md-2">
+        @Html.LabelFor(m => m.Request.Event)
+    </div>
+    <div>
+        @Html.DisplayFor(m => m.Request.Event)
+    </div>
+</div>
+<div class="row table-responsive">
+    <div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>
+                        @Html.DisplayNameFor(m => m.RequestDates.First().Event)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(m => m.RequestDates.First().EventStartDateTime)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(m => m.RequestDates.First().EventEndDateTime)
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var date in Model.RequestDates)
+                {
+                    <tr id="daterow@(date.Event)">
+                        <td>
+                            @Html.DisplayFor(m => date.Event)
+                        </td>
+                        <td>
+                            @string.Format("{0:dd/MM/yyyy HH:mm}", date.EventStartDateTime)
+                        </td>
+                        <td>
+                            @string.Format("{0:dd/MM/yyyy HH:mm}", date.EventEndDateTime)
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-2">
+        @Html.LabelFor(m => m.Request.EventLocation)
+    </div>
+    <div>
+        @Html.DisplayFor(m => m.Request.EventLocation)
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-2">
+        @Html.LabelFor(m => m.Request.Notes)
+    </div>
+    <div>
+        @Html.DisplayFor(m => m.Request.Notes)
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-2">
+        @Html.LabelFor(m => m.Request.Budget)
+    </div>
+    @if (Model.Request.Budget.Department != null)
+    {
+        <div>
+            @Model.Request.Budget.Nominal.Description - @Model.Request.Budget.Department.Description
+        </div>
+    }
+    else if (Model.Request.Budget.Nominal != null)
+    {
+        <div>
+            @Model.Request.Budget.Nominal.Description
+        </div>
+    }
+</div>
+<div class="row">
+    <div class="col-md-2">
+        @Html.LabelFor(m => m.Request.Budget.BudgetHolder)
+    </div>
+    <div>
+        @Html.DisplayFor(m => m.Request.Budget.BudgetHolder.Initials)
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-2">
+        @Html.LabelFor(m => m.Request.Approval)
+    </div>
+    <div>
+        @Html.DisplayFor(m => m.Request.Approval.Level)
+    </div>
+</div>
+<br />
+<div>
+    @Html.LabelFor(m => m.RequestItems)
+    <table class="table-condensed table-bordered">
+        <thead>
+            <tr>
+                <th>
+                    @Html.LabelFor(m => m.RequestItems.First().Item)
+                </th>
+                <th>
+                    @Html.LabelFor(m => m.RequestItems.First().PupilNumber)
+                </th>
+                <th>
+                    @Html.LabelFor(m => m.RequestItems.First().StaffNumber)
+                </th>
+                <th>
+                    @Html.LabelFor(m => m.RequestItems.First().Cost)
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.RequestItems)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(m => item.Item.Description)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => item.PupilNumber)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => item.StaffNumber)
+                    </td>
+                    <td>
+                        @String.Format("{0:C}", item.Cost)
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td>
+                </td>
+                <td>
+                </td>
+                <th>
+                    Items Total
+                </th>
+                <th>
+                    @Model.RequestItems.Sum(i => i.Cost).ToString("C")
+                </th>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+<br />
+<div>
+    @Html.LabelFor(m => m.RequestNewItems)
+    <table class="table-condensed table-bordered">
+        <thead>
+            <tr>
+                <th>
+                    @Html.LabelFor(m => m.RequestNewItems.First().Description)
+                </th>
+                <th>
+                    @Html.LabelFor(m => m.RequestNewItems.First().PupilNumber)
+                </th>
+                <th>
+                    @Html.LabelFor(m => m.RequestNewItems.First().StaffNumber)
+                </th>
+                <th>
+                    @Html.LabelFor(m => m.RequestNewItems.First().Cost)
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.RequestNewItems)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(m => item.Description)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => item.PupilNumber)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => item.StaffNumber)
+                    </td>
+                    <td>
+                        @String.Format("{0:C}", item.Cost)
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td>
+                </td>
+                <td>
+                </td>
+                <th>
+                    Bespoke Items Total
+                </th>
+                <th>
+                    @Model.RequestNewItems.Sum(i => i.Cost).ToString("C")
+                </th>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+<br />
+<div>
+    @using (Html.BeginForm("Delete", "Catering", new { id = Model.Request.Id }, FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.Request.Id)
+        <br />
+        <div>
+            <br />
+            <button type="submit" class="btn-danger" id="deletebut">Delete</button>
+        </div>
+    }
+    <br />
+    @using (Html.BeginForm("Edit", "Catering", new { id = Model.Request.Id, delete = "Delete" }, FormMethod.Get))
+    {
+        @Html.HiddenFor(m => m.Request.Id)
+        <br />
+        <div>
+            <button type="submit" class="btn-primary">Cancel</button>
+        </div>
+    }
+</div>

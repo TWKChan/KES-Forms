@@ -1,0 +1,43 @@
+﻿@model KESForms.ViewModels.ServiceUserGroupViewModel
+@{
+    ViewBag.Title = "Delete User Group";
+}
+
+<h2>Delete User Group</h2>
+
+@using (Html.BeginForm("Delete", "UserGroup", FormMethod.Post))
+{
+    <br />
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ServiceUserGroup.Id)
+    <div class="form-group">
+        @Html.LabelFor(m => m.ServiceUserGroup.Name)
+        @Html.DisplayFor(m => m.ServiceUserGroup.Name)
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.ServiceUserGroup.Description)
+        @Html.DisplayTextFor(m => m.ServiceUserGroup.Description)
+    </div>
+    <div class="form-group">
+        @Html.Label("Users")
+        <div id="users">
+
+        </div>
+    </div>
+    <br />
+    <button type="submit" class="btn-danger">Confirm Delete</button>
+}
+
+@section Scripts
+{
+    <script>
+        var rawSelectedUsers = '@Html.Raw(Json.Encode(Model.ServiceUserId))';
+        var selectedUsers = JSON.parse(rawSelectedUsers);
+        var rawUsers = '@Html.Raw(Json.Encode(Model.ServiceUsers))';
+        var users = JSON.parse(rawUsers);
+        $(selectedUsers).each(function () {
+            var user = users.find(u => u.Value == this);
+            $('#users').append('<span>' + user.Text + '</span><br />');
+        });
+    </script>
+} 

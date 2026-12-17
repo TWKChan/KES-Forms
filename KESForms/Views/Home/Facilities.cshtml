@@ -1,0 +1,25 @@
+﻿@model List<KESForms.Models.ServiceUsersRolesLink>
+@{
+    ViewBag.Title = "Facilities";
+}
+
+<h2>Facilities Requirements Requests</h2>
+<div>
+    <br />
+    @Html.ActionLink("New Facilities Requirements Request", "Create", "Facilities", null, new { @class = "btnc btnc-green", @style = "width: 30%;" })
+</div>
+<div>
+    <br />
+    @Html.ActionLink("Facilities Requirements Requests", "Index", "Facilities", null, new { @class = "btnc btnc-orange", @style = "width: 30%;" })
+</div>
+@if (Model.Any(m => m.Role.Role == "Admin"))
+{
+    <div>
+        <br />
+        @Html.ActionLink("Access Methods", "Index", "AccessMethod", null, new { @class = "btn btn-primary", @style = "width: 30%;" })
+    </div>
+    <div>
+        <br />
+        @Html.ActionLink("Access Method Types", "Index", "AccessMethodType", null, new { @class = "btn btn-primary", @style = "width: 30%;" })
+    </div>
+}

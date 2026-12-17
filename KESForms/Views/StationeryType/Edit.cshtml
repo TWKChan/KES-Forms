@@ -1,0 +1,27 @@
+﻿@model KESForms.Models.Stationery.StationeryType
+@{
+    ViewBag.Title = "Edit Stationery Type";
+}
+
+<h2>Edit Stationery Type</h2>
+
+@using (Html.BeginForm("Edit", "StationeryType", Model, FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Id)
+    <div class="form-group">
+        @Html.LabelFor(m => m.Type)
+        @Html.TextBoxFor(m => m.Type, new { @class = "form-control" })
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.Description)
+        @Html.TextAreaFor(m => m.Description, new { @class = "form-control" })
+    </div>
+    <br />
+    <button type="submit" class="btn-primary">Submit</button>
+}
+
+<div>
+    <br />
+    @Html.ActionLink("Back to Types", "Index", "StationeryType")
+</div>

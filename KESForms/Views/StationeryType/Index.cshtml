@@ -1,0 +1,53 @@
+﻿@model IEnumerable<KESForms.Models.Stationery.StationeryType>
+@{
+    ViewBag.Title = "Stationery Types";
+}
+
+<h2>Stationery Types</h2>
+<br />
+@Html.ActionLink("Create New", "Create", "StationeryType")
+<br />
+<br />
+<table class="table table-condensed" id="stationerytypes">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(m => m.First().Type)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.First().Description)
+            </th>
+            <th>
+
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var type in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(m => type.Type)
+                </td>
+                <td>
+                    @Html.DisplayFor(m => type.Description)
+                </td>
+                <td>
+                    @Html.ActionLink("Edit", "Edit", new { @id = type.Id }) | @Html.ActionLink("Delete", "Delete", new { @id = type.Id })
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts
+{
+    <script>
+        $(document).ready(function () {
+            $("#stationerytypes").DataTable({
+                stateSave: true,
+                "order": [[0, "asc"]]
+            });
+        });
+    </script>
+}

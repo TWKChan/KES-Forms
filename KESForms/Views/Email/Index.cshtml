@@ -1,0 +1,108 @@
+﻿@model IEnumerable<KESForms.Models.EmailAudit>
+@{
+    ViewBag.Title = "Email Log";
+}
+
+<h2>Email Log</h2>
+
+<table class="table table-condensed" id="emails">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(m => m.First().SubmissionDate)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.First().SubmittedBy)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.First().FromEmail)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.First().ToEmail)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.First().Subject)
+            </th>
+            <th>
+
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach(var email in Model)
+        {
+            <tr>
+                <td data-order="@(email.SubmissionDate.Ticks)">
+                    @String.Format("{0:dd/MM/yyyy HH:mm}", email.SubmissionDate)
+                </td>
+                <td>
+                    @Html.DisplayFor(m => email.SubmittedBy.Initials)
+                </td>
+                <td>
+                    @Html.DisplayFor(m => email.FromEmail)
+                </td>
+                <td>
+                    @Html.DisplayFor(m => email.ToEmail)
+                </td>
+                <td>
+                    @Html.DisplayFor(m => email.Subject)
+                </td>
+                <td style="padding: 4px">
+                    <button class="btn-link" style="border: 0px; vertical-align: top;" onclick="Confirm(@(email.Id))">Resend</button> | <button class="btn-link" style="border: 0px; vertical-align: top;" onclick="ConfirmYourself(@(email.Id))">Resend to Yourself</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts
+{
+    <script>
+        $(document).ready(function () {
+            $("#emails").DataTable({
+                stateSave: true,
+                order: []
+            });
+            var sent = '@(ViewBag.Sent)'
+            if (sent == "Sent") {
+                swal("Email Resent.", '', 'info');
+            }
+        });
+        function Confirm(i) {
+            swal({
+                title: "Are you sure you want to resend the email?",
+                text: 'Press escape to cancel',
+                icon: 'warning',
+                buttons: true
+            }, function (confirm) {
+                    if (confirm) {
+                        window.location.href = "/Email/Resend/" + i;
+                    }
+                });
+        }
+        function ConfirmYourself(i) {
+            swal({
+                title: "Are you sure you want to resend the email?",
+                text: 'Press escape to cancel',
+                icon: 'warning',
+                buttons: true
+            }, function (confirm) {
+                if (confirm) {
+                    window.location.href = "/Email/ResendYourself/" + i;
+                }
+            });
+        }
+        function ConfirmGetHTML(i) {
+            swal({
+                title: "Are you sure you want to get the email HTML through email to yourself?",
+                text: 'Press escape to cancel',
+                icon: 'warning',
+                buttons: true
+            }, function (confirm) {
+                if (confirm) {
+                    window.location.href = "/Email/GetHTML/" + i;
+                }
+            });
+        }
+    </script>
+}

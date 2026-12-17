@@ -1,0 +1,24 @@
+﻿@model KESForms.Models.Catering.ItemType
+@{
+    ViewBag.Title = "Create Item Type";
+}
+
+<h2>Create Item Type</h2>
+
+@using (Html.BeginForm("Create", "ItemType", Model, FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(null, new { @class = "text-danger" })
+
+    <div class="form-group">
+        @Html.LabelFor(b => b.Description)
+        @Html.TextBoxFor(b => b.Description, new { @class = "form-control" })
+    </div>
+    <br />
+    <button type="submit" class="btn-primary">Submit</button>
+}
+
+<div>
+    <br />
+    @Html.ActionLink("Back to Item Types", "Index", "ItemType")
+</div>

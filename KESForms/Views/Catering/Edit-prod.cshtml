@@ -1,0 +1,1638 @@
+﻿@using Microsoft.AspNet.Identity
+@model KESForms.ViewModels.EditRequestViewModel
+@{
+    ViewBag.Title = "Request Details";
+    var username = User.Identity.GetUserName();
+}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+
+<h2 id="head">View Request</h2>
+
+<div class="row">
+    <br />
+    <div class="col-md-3">
+        @if (Model.Request.Approval.Level != "Fully Approved" && Model.Request.Approval.Level != "Draft")
+        {
+            <button class="btn-info" id="editbut" onclick="Edit()">Edit</button>
+        }
+    </div>
+    <div class="col-md-3">
+        @if (Model.Request.Approval.Level != "Fully Approved" && Model.Request.Approval.Level != "Not Approved" && Model.Request.Approval.Level != "Draft" && (Model.Role.Contains("Admin") | (Model.Request.Approval.Level == "Sodexo Approved" && Model.Request.Budget.BudgetHolder.Email == username) | (Model.Request.Approval.Level == "Submitted" && Model.Role.Contains("Sodexo")) | (Model.Request.Approval.Level == "Budget Holder Approved" && Model.Role.Contains("Finance")) | (Model.Request.Approval.Level == "Finance Approved" && Model.Role.Contains("Bursar"))))
+        {
+            using (Html.BeginForm("Approve", "Catering", new { id = Model.Request.Id }, FormMethod.Post, new { onsubmit = "return Confirm(this, event, 'authorize'); return false" }))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-primary" id="approvebut">Authorize</button>
+            }
+        }
+    </div>
+    <div class="col-md-3">
+        @if (Model.Request.Approval.Level != "Fully Approved" && Model.Request.Approval.Level != "Not Approved" && Model.Request.Approval.Level != "Draft" && (Model.Role.Contains("Admin") | (Model.Request.Approval.Level == "Sodexo Approved" && Model.Request.Budget.BudgetHolder.Email == username) | (Model.Request.Approval.Level == "Submitted" && Model.Role.Contains("Sodexo")) | (Model.Request.Approval.Level == "Budget Holder Approved" && Model.Role.Contains("Finance")) | (Model.Request.Approval.Level == "Finance Approved" && Model.Role.Contains("Bursar"))))
+        {
+            using (Html.BeginForm("Reject", "Catering", new { id = Model.Request.Id }, FormMethod.Post, new { onsubmit = "return Confirm(this, event, 'reject'); return false" }))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-danger" id="rejectbut">Reject</button>
+            }
+        }
+    </div>
+    <div class="col-md-3">
+        @if ((Model.Role.Contains("Admin") | Model.Role.Contains("Finance") | Model.Role.Contains("Bursar")) && Model.Request.Approval.Level != "Draft")
+        {
+            <input class="btn-primary" type="button" value="View Audit" onclick="ViewAudit()" />
+        }
+    </div>
+</div>
+
+<div style="display: none" id="draftdiv">
+    @using (Html.BeginForm("SaveDraftEdit", "Catering", FormMethod.Post, new { onsubmit = "return SaveDraft(this); return false", @id = "draftform" }))
+    {
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn-primary">Save Draft</button>
+    }
+</div>
+
+<div id="audit" title="Details" style="display: none; width: 400px;">
+    <table class="table-condensed table-bordered" id="audits">
+        <thead>
+            <tr>
+                <th>
+                    @Html.LabelFor(m => m.Audit.First().DateTime)
+                </th>
+                <th>
+                    @Html.LabelFor(m => m.Audit.First().Action)
+                </th>
+                <th>
+                    @Html.LabelFor(m => m.Audit.First().Description)
+                </th>
+                <th>
+                    @Html.LabelFor(m => m.Audit.First().User)
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var audit in Model.Audit)
+            {
+                <tr>
+                    <td>
+                        @(audit.DateTime.ToString("dd/MM/yyyy HH:mm tt"))
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => audit.Action)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => audit.Description)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => audit.User.Initials)
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@using (Html.BeginForm("Edit", "Catering", Model, FormMethod.Post, new { onsubmit = "return SubmitRequest(this); return false", @id = "requestform" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Request.Id)
+    <br />
+    <div>
+        <div class="col-md-2" style="padding-right: 0px">
+            <h4><label id="requesttotal" name="requesttotal">£0.00</label></h4>
+        </div>
+        <div class="col-md-3" style="padding-left: 0px; margin-top: 10px;">
+            <span id="discount" style="display: none;">*Includes pupil lunches discount</span>
+        </div>
+        <div class="col-md-3">
+            <h4><label>Submitted by - @(Model.Request.SubmittedBy.Initials)</label></h4>
+        </div>
+        <div class="col-md-4">
+            <h4><label>Status - @(Model.Request.Approval.Level)</label></h4>
+        </div>
+    </div>
+    <br />
+    <div class="form-group">
+        @Html.LabelFor(m => m.Request.Event)
+        @Html.TextBoxFor(m => m.Request.Event, new { @class = "form-control", @readonly = "readonly", @id = "event" })
+    </div>
+    <div class="form-group row-no-gutters table-responsive">
+        <div class="col-md-4">
+            @Html.LabelFor(m => m.Request.EventStartDateTime)
+            @Html.TextBoxFor(m => m.Request.EventStartDateTime, "{0:dd/MM/yyyy HH:mm}", new { @class = "form-control-custom", @id = "startdate", @readonly = "readonly" })
+        </div>
+        <div class="col-md-4">
+            @Html.LabelFor(m => m.Request.EventEndDateTime)
+            @Html.TextBoxFor(m => m.Request.EventEndDateTime, "{0:dd/MM/yyyy HH:mm}", new { @class = "form-control-custom", @id = "enddate", @readonly = "readonly" })
+        </div>
+        <br />
+        <div class="col-md-2" id="adddatebutton" style="visibility: hidden;">
+            <input class="btn-info" type="button" value="Add Date" onclick="AddDate()" style="margin-top:8px;" id="adddatebut" />
+        </div>
+        <div class="col-md-2" id="addmultidatebutton" style="visibility: hidden;">
+            <input class="btn-primary" type="button" value="Add Multiple Dates" onclick="AddMultipleDates()" style="margin-top:8px;" id="addmultidatebut" />
+        </div>
+        <div id="multipledatesdiv" style="display: none">
+            <br />
+            <br />
+            <div class="col-md-4">
+                @Html.Label("Recurrence")
+                <select id="daterecurrence" class="form-control">
+                    <option>Daily</option>
+                    <option>Weekly</option>
+                    <option>Monthly</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                @Html.Label("Number of Occurrences")
+                @Html.TextBox("DateOccurrences", 1, new { @class = "form-control", @id = "dateoccurrences", @type = "number" })
+            </div>
+            <div class="col-md-4">
+                <input class="btn-primary" type="button" value="Add Dates" onclick="AddDates()" style="margin-top:30px;" />
+            </div>
+        </div>
+        <div>
+            <table class="table table-condensed" id="dates">
+                <thead>
+                    <tr>
+                        <th>
+                            @Html.DisplayNameFor(m => m.RequestDates.First().Event)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(m => m.RequestDates.First().EventStartDateTime)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(m => m.RequestDates.First().EventEndDateTime)
+                        </th>
+                        <th>
+
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var date in Model.RequestDates)
+                    {
+                        if (!date.Cancelled)
+                        {
+                            <tr id="daterow@(date.Event)">
+                                <td>
+                                    @Html.DisplayFor(m => date.Event)
+                                </td>
+                                <td>
+                                    @string.Format("{0:dd/MM/yyyy HH:mm}", date.EventStartDateTime)
+                                </td>
+                                <td>
+                                    @string.Format("{0:dd/MM/yyyy HH:mm}", date.EventEndDateTime)
+                                </td>
+                                <td>
+                                    @if (Model.RequestDates.Count() > 1 && date.EventStartDateTime > DateTime.Now && (Model.Request.SubmittedBy.Email == username | Model.Role.Contains("Admin") | Model.Role.Contains("Sodexo")) && Model.Request.Approval.Level == "Fully Approved")
+                                    {
+                                        <a onclick="ConfirmCancel(@(date.Id))">Cancel Date</a>
+                                    }
+                                    else
+                                    {
+                                        <a id="deletelink@(date.Event)" onclick="DeleteDateRow(@(date.Event));return false" href="javascript:void(0);" style="visibility: hidden;" name="swal">Delete</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.Request.EventLocation)
+        @Html.TextBoxFor(m => m.Request.EventLocation, new { @class = "form-control", @readonly = "readonly", @id = "eventlocation" })
+    </div>
+    <div class="form-group">
+        <div style="text-align: center">
+            @Html.LabelFor(m => m.Request.LabourRequired)
+            @Html.CheckBoxFor(m => m.Request.LabourRequired, new { @disabled = "disabled", @id = "labourrequired" })
+        </div>
+        <div class="row-no-gutters" id="staffdiv" style="display: none">
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.Request.StaffLabourRequirements)
+                @Html.TextAreaFor(m => m.Request.StaffLabourRequirements, new { @class = "form-control", @readonly = "readonly", @id = "staffreq", @style = "max-width: 80%" })
+            </div>
+            <div>
+                @Html.LabelFor(m => m.Request.StaffCost)
+                @Html.TextBoxFor(m => m.Request.StaffCost, new { @class = "form-control", @type = "number", @step = "0.01", @readonly = "readonly", @id = "staffcost" })
+            </div>
+        </div>
+    </div>
+    <div class="form-group">
+        <table class="table table-condensed" id="itemselect" style="visibility: hidden;">
+            <thead>
+                <tr>
+                    <th>
+                        Select an Item to Add to the Request
+                    </th>
+                    <th id="nos" style="visibility:hidden">
+                        Number of Staff/Adults
+                    </th>
+                    <th id="nop" style="visibility:hidden">
+                        Number of Pupils
+                    </th>
+                    <th id="but" style="visibility:hidden">
+
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        @Html.DropDownListFor(m => m.ItemId, Model.Items, "Select an Item", new { @class = "form-control", @id = "itemdrop" })
+                    </td>
+                    <td id="nostb" style="visibility:hidden">
+                        @Html.TextBox("Staff Number", null, new { @class = "form-control", @id = "staffnumber", @type = "number", @style = "visibility:hidden;", @value = "0" })
+                    </td>
+                    <td id="noptb" style="visibility:hidden">
+                        @Html.TextBox("Pupil Number", null, new { @class = "form-control", @id = "pupilnumber", @type = "number", @style = "visibility:hidden;", @value = "0" })
+                    </td>
+                    <td id="butact" style="visibility:hidden">
+                        <input class="btn-info" type="button" value="Add Item" style="visibility:hidden;" onclick="AddItem()" id="additembut" />
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <table class="table table-condensed" id="items">
+            <thead>
+                <tr>
+                    <th>
+
+                    </th>
+                    <th>
+                        Unit Cost (£)
+                    </th>
+                    <th>
+
+                    </th>
+                    <th>
+                        Number Required
+                    </th>
+                    <th>
+
+                    </th>
+                    <th>
+                        Total Cost
+                    </th>
+                    <th>
+
+                    </th>
+                </tr>
+                <tr>
+                    <th>
+                        Item
+                    </th>
+                    <th>
+                        Staff/Adult
+                    </th>
+                    <th>
+                        Pupil
+                    </th>
+                    <th>
+                        Staff/Adult
+                    </th>
+                    <th>
+                        Pupil
+                    </th>
+                    <th>
+                        (£)
+                    </th>
+                    <th>
+
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.RequestItems)
+                {
+                    <tr id="itemrow@(item.Id)">
+                        <td style="vertical-align: middle;">
+                            @Html.DisplayFor(i => item.Item.Description)
+                        </td>
+                        <td>
+                            @Html.TextBoxFor(i => item.StaffPrice, new { @class = "form-control", @readonly = "readonly", @id = item.Id + "staffprice", @type = "number", @step = "0.01" })
+                        </td>
+                        <td>
+                            @Html.TextBoxFor(i => item.PupilPrice, new { @class = "form-control", @readonly = "readonly", @id = item.Id + "pupilprice", @type = "number", @step = "0.01" })
+                        </td>
+                        <td>
+                            @Html.TextBoxFor(i => item.StaffNumber, new { @class = "form-control", @readonly = "readonly", @id = item.Id + "staffno", @type = "number" })
+                        </td>
+                        <td>
+                            @Html.TextBoxFor(i => item.PupilNumber, new { @class = "form-control", @readonly = "readonly", @id = item.Id + "pupilno", @type = "number" })
+                        </td>
+                        <td style="vertical-align: middle;">
+                            <span id="@(item.Id)cost">
+                                @Html.DisplayFor(i => item.Cost)
+                            </span>
+                        </td>
+                        <td style="vertical-align: middle;">
+                            <a id="@(item.Id)delete" onclick="DeleteRow(@(item.Id)); return false;" href="javascript:void(0)" style="visibility: hidden;" name="swal">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th>
+
+                    </th>
+                    <th>
+
+                    </th>
+                    <th>
+
+                    </th>
+                    <th>
+
+                    </th>
+                    <th>
+                        <label id="itemeventtotals">Total (per Event) £0.00</label>
+                    </th>
+                    <th>
+                        <label id="itemtotals">Total £0.00</label>
+                    </th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <div class="form-group">
+        <div>
+            @Html.Label("Would you like to add a bespoke item?")
+            @Html.CheckBox("newitemcheckbox", false, new { @id = "newitemcheckbox", @disabled = "disabled" })
+        </div>
+        <div id="newitemtablediv">
+            <table class="table table-condensed" id="newitemselect" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>
+                            Item Description
+                        </th>
+                        <th id="nosn" style="visibility:hidden">
+                            Number of Staff/Adults
+                        </th>
+                        <th id="nopn" style="visibility:hidden">
+                            Number of Pupils
+                        </th>
+                        <th id="can" style="visibility:hidden; text-align: center;">
+                            Contains Alcohol?
+                        </th>
+                        <th id="butn" style="visibility:hidden">
+
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            @Html.TextBox("newitemdescription", "", new { @id = "newitemdescription", @class = "form-control" })
+                        </td>
+                        <td id="nostbn" style="visibility:hidden">
+                            @Html.TextBox("Staff Number", null, new { @class = "form-control", @id = "newstaffnumber", @type = "number", @style = "visibility:hidden;", @value = "0" })
+                        </td>
+                        <td id="noptbn" style="visibility:hidden">
+                            @Html.TextBox("Pupil Number", null, new { @class = "form-control", @id = "newpupilnumber", @type = "number", @style = "visibility:hidden;", @value = "0" })
+                        </td>
+                        <td id="catbn" style="visibility:hidden; text-align:center">
+                            @Html.CheckBox("Contains Alcohol", false, new { @id = "newcontainsalco", @style = "visibility:hidden;" })
+                        </td>
+                        <td id="butactn" style="visibility:hidden">
+                            <input class="btn-info" type="button" value="Add Item" style="visibility:hidden;" onclick="AddNewItem()" id="addnewitembut" />
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <table class="table table-condensed" id="newitems">
+                <thead>
+                    <tr>
+                        <th>
+
+                        </th>
+                        <th>
+                            Number Required
+                        </th>
+                        <th>
+
+                        </th>
+                        @if (Model.Role.Contains("Sodexo") | Model.Role.Contains("Admin") | Model.RequestNewItems.Sum(i => i.Cost) > 0)
+                        {
+                            <th>
+                                Unit Cost (£)
+                            </th>
+                            <th>
+
+                            </th>
+                            <th>
+                                Total Cost
+                            </th>
+                        }
+                        <th>
+
+                        </th>
+                        <th>
+
+                        </th>
+                    </tr>
+                    <tr>
+                        <th>
+                            Item
+                        </th>
+                        <th>
+                            Staff/Adult
+                        </th>
+                        <th>
+                            Pupil
+                        </th>
+                        @if (Model.Role.Contains("Sodexo") | Model.Role.Contains("Admin") | Model.RequestNewItems.Sum(i => i.Cost) > 0)
+                        {
+                            <th>
+                                Staff/Adult
+                            </th>
+                            <th>
+                                Pupil
+                            </th>
+                            <th>
+                                (£)
+                            </th>
+                        }
+                        <th>
+                            Contains Alcohol?
+                        </th>
+                        <th>
+
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var newItem in Model.RequestNewItems)
+                    {
+                        <tr id="newitemrow@(newItem.Id)">
+                            <td>
+                                @Html.TextBoxFor(m => newItem.Description, new { @class = "form-control", @readonly = "readonly", @id = newItem.Id + "newitemdesc" })
+                            </td>
+                            <td>
+                                @Html.TextBoxFor(m => newItem.StaffNumber, new { @class = "form-control", @readonly = "readonly", @id = newItem.Id + "newstaffno", @type = "number" })
+                            </td>
+                            <td>
+                                @Html.TextBoxFor(m => newItem.PupilNumber, new { @class = "form-control", @readonly = "readonly", @id = newItem.Id + "newpupilno", @type = "number" })
+                            </td>
+                            @if (Model.Role.Contains("Sodexo") | Model.Role.Contains("Admin") | Model.RequestNewItems.Sum(i => i.Cost) > 0)
+                            {
+                                <td>
+                                    @Html.TextBoxFor(i => newItem.StaffPrice, new { @class = "form-control", @readonly = "readonly", @id = newItem.Id + "newstaffprice", @type = "number", @step = "0.01" })
+                                </td>
+                                <td>
+                                    @Html.TextBoxFor(i => newItem.PupilPrice, new { @class = "form-control", @readonly = "readonly", @id = newItem.Id + "newpupilprice", @type = "number", @step = "0.01" })
+                                </td>
+                                <td style="vertical-align: middle;">
+                                    <span id="@(newItem.Id)newcost">
+                                        @Html.DisplayFor(i => newItem.Cost)
+                                    </span>
+                                </td>
+                            }
+                            <td style="text-align: center;">
+                                @Html.CheckBoxFor(m => newItem.FurtherAuthorisation, new { @id = newItem.Id + "newalcohol", @disabled = "disabled" })
+                            </td>
+                            <td>
+                                <a id="@(newItem.Id)newdelete" onclick="DeleteNewRow(@(newItem.Id)); return false;" href="javascript:void(0)" style="visibility: hidden;" name="swal">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th>
+                        </th>
+                        <th>
+                        </th>
+                        <th>
+                        </th>
+                        @if (Model.Role.Contains("Sodexo") | Model.Role.Contains("Admin") | Model.RequestNewItems.Sum(i => i.Cost) > 0)
+                        {
+                            <th>
+
+                            </th>
+                            <th>
+
+                            </th>
+                            <th>
+                                <label id="newitemeventtotals">Total (per Event) £0.00</label>
+                            </th>
+                        }
+                        else
+                        {
+                            <th>
+                                <label id="newitemeventtotals">Total (per Event) £0.00</label>
+                            </th>
+                        }
+                        <th>
+                            <label id="newitemtotals">Total (per Event) £0.00</label>
+                        </th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.Request.Notes)
+        @Html.TextAreaFor(m => m.Request.Notes, new { @class = "form-control", @readonly = "readonly", @id = "notes" })
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.Request.ReplacingHotMeal)
+        @Html.CheckBoxFor(m => m.Request.ReplacingHotMeal, new { @disabled = "disabled", @id = "replacinghotmeal" })
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.Request.PupilsHotMeals)
+        @Html.TextBoxFor(m => m.Request.PupilsHotMeals, new { @class = "form-control", @readonly = "readonly", @id = "pupilshotmeals" })
+        <span id="lunchfigure" style="display: none;">Figure above assumes 91% of pupils have school lunches.</span>
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.BudgetList)
+        <div class="row">
+            <div class="col-md-4">
+                @Html.DropDownListFor(m => m.NominalId, Model.Nominals, "Select a Nominal Code", new { @class = "form-control", @id = "nominaldrop", @disabled = "disabled" })
+            </div>
+            <div class="col-md-4">
+                @Html.DropDownListFor(m => m.DepartmentId, Model.Departments, "Select a Department", new { @class = "form-control", @id = "departmentdrop", @style = "visibility:hidden;", @disabled = "disabled" })
+            </div>
+        </div>
+        <div class="row" style="display: none;" id="budgetnotesdiv">
+            @Html.LabelFor(m => m.Request.BudgetNotes)
+            @Html.TextBoxFor(m => m.Request.BudgetNotes, new { @class = "form-control", @id = "budgetnotes", @readonly = "readonly" })
+        </div>
+    </div>
+    <br />
+    <button type="submit" class="btn-primary" id="submitbut" style="visibility: hidden;">Submit</button>
+}
+
+@section scripts
+{
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+
+    <script>
+        $(document).ready(function () {
+            var rawBud = '@Html.Raw(Json.Encode(Model.Request.Budget))';
+            var budget = JSON.parse(rawBud);
+            $("#itemdrop").select2({
+                allowClear: false,
+                closeOnSelect: true, theme: "bootstrap"
+
+            });
+            document.getElementById("itemdrop").cl
+            $("#nominaldrop").select2({
+                allowClear: false,
+                closeOnSelect: true, theme: "bootstrap"
+
+            });
+            $("#departmentdrop").select2({
+                allowClear: false,
+                closeOnSelect: true, theme: "bootstrap"
+
+            });
+            $('#departmentdrop').next(".select2-container").hide();
+            if (budget.Nominal != null) {
+                $("#nominaldrop").val(budget.Nominal.Id).trigger('change');
+                if (budget.Department != null) {
+                    $("#departmentdrop").val(budget.Department.Id).trigger('change');
+                }
+                if ($("#departmentdrop").val() != "") {
+                    $('#departmentdrop').next(".select2-container").show();
+                }
+                if (budget.Nominal.Id == 3) {
+                    document.getElementById("budgetnotesdiv").style.display = "inline";
+                }
+            }
+            var role = '@Model.Role';
+            var staffcost = @(Model.Request.StaffCost);
+            if (role == "Admin" | role == "Sodexo" | role == "Finance" | role == "Bursar" | staffcost > 0) {
+                document.getElementById("staffdiv").style.display = "inline";
+            }
+            var itemtotals = 0;
+            $("#items").find("tbody").find("tr").each(function () {
+                itemtotals += parseFloat($(this).find("td:eq(5)").text().trim());
+                var itemdesc = $(this).find("td:eq(0)").text().trim();
+                var pupilno = $(this).find("td:eq(4) input[type='number']").val().trim();
+                if (itemdesc == 'Packed Lunch/Tea' && pupilno > 0) {
+                    var discount = $("#pupilshotmeals").val() * 1.36;
+                    itemtotals -= discount;
+                    document.getElementById("discount").style.display = "inline";
+                    var current = parseFloat($(this).find("td:eq(5)").text().trim());
+                    $(this).find("td:eq(5)").text(current - discount);
+                }
+            });
+            $("#itemeventtotals").text("Total (per Event) £" + itemtotals.toFixed(2));
+            var tblrows = $("#dates").find("tbody").find("tr").length;
+            itemtotals *= tblrows;
+            $("#itemtotals").text("Total £" + itemtotals.toFixed(2));
+            var newItemsCount = @(Model.RequestNewItems.Count());
+            if (newItemsCount > 0) {
+                document.getElementById("newitemcheckbox").checked = true;
+            } else {
+                document.getElementById("newitemcheckbox").checked = false;
+            }
+            var newitemtotals = 0;
+            if (role == "Admin" | role == "Sodexo" | newItemsCount > 0) {
+                $("#newitems").find("tbody").find("tr").each(function () {
+                    newitemtotals += parseFloat($(this).find("td:eq(5)").text().trim());
+                });
+            }
+            $("#newitemeventtotals").text("Total (per Event) £" + newitemtotals.toFixed(2));
+            newitemtotals *= tblrows;
+            $("#newitemtotals").text("Total £" + newitemtotals.toFixed(2));
+            $("#requesttotal").text("Total £" + (itemtotals + newitemtotals + staffcost).toFixed(2));
+            var approval = '@(Model.Request.Approval.Level)'
+            if (approval == 'Draft') {
+                if ($("#startdate").val() != '') {
+                    var start = $("#startdate").val();
+                    var startmom = moment(start, "DD/MM/YYYY hh:mm:ss").format('YYYY-MM-DD HH:mm');
+                }
+                if ($("#enddate").val() != '') {
+                    var end = $("#enddate").val();
+                    var endmom = moment(end, "DD/MM/YYYY hh:mm:ss").format('YYYY-MM-DD HH:mm');
+                }
+                var startpick = flatpickr("#startdate", {
+                    enableTime: true,
+                    dateFormat: 'd/m/Y H:i',
+                    "locale": {
+                        "firstDayOfWeek": 1
+                    },
+                    onChange: function (dateStr, dateObj) {
+                        if (!isNaN(new Date(dateStr)) && new Date(dateStr) != 'Invalid Date') {
+                            endpick.set("minDate", dateObj);
+                        }
+                    }
+                });
+                startpick.setDate(startmom, true, "Y-m-d H:i");
+                var endpick = flatpickr("#enddate", {
+                    enableTime: true,
+                    dateFormat: 'd/m/Y H:i',
+                    "locale": {
+                        "firstDayOfWeek": 1
+                    }
+                });
+                if ($("#enddate").val() != '') {
+                    endpick.setDate(endmom, true, "Y-m-d H:i");
+                }
+                document.getElementById("draftdiv").style.display = "inline";
+                $("#event").attr("readonly", false);
+                $("#startdate").attr("readonly", false);
+                document.getElementById("startdate").style.backgroundColor = "#fff2e6";
+                $("#enddate").attr("readonly", false);
+                document.getElementById("enddate").style.backgroundColor = "#fff2e6";
+                $("#eventlocation").attr("readonly", false);
+                $("#labourrequired").attr("disabled", false);
+                document.getElementById("itemselect").style.visibility = "visible";
+                var rawItems = '@Html.Raw(Json.Encode(Model.RequestItems))'.replace(/[\n\r]/g, '');
+                var items = JSON.parse(rawItems);
+                $.each(items, function (key, value) {
+                    $("#" + value.Id + "staffno").attr("readonly", false);
+                    $("#" + value.Id + "pupilno").attr("readonly", false);
+                    $("#" + value.Id + "staffprice").attr("readonly", false);
+                    $("#" + value.Id + "pupilprice").attr("readonly", false);
+                    $("#" + value.Id + "cost").html("");
+                    document.getElementById(value.Id + "delete").style.visibility = "visible";
+                });
+                var newItemsCount = @(Model.RequestNewItems.Count());
+                if (newItemsCount == 0) {
+                    $("#newitemcheckbox").removeAttr("disabled");
+                }
+                document.getElementById("newitemselect").style.display = "block";
+                var rawNewItems = '@Html.Raw(Json.Encode(Model.RequestNewItems))'.replace(/[\n\r]/g, '');
+                var newItems = JSON.parse(rawNewItems);
+                $.each(newItems, function (key, value) {
+                    $("#" + value.Id + "newitemdesc").attr("readonly", false);
+                    $("#" + value.Id + "newstaffno").attr("readonly", false);
+                    $("#" + value.Id + "newpupilno").attr("readonly", false);
+                    $("#" + value.Id + "newstaffprice").attr("readonly", false);
+                    $("#" + value.Id + "newpupilprice").attr("readonly", false);
+                    $("#" + value.Id + "newalcohol").attr("disabled", false);
+                    document.getElementById(value.Id + "newdelete").style.visibility = "visible";
+                });
+                $("#notes").attr("readonly", false);
+                $("#replacinghotmeal").attr("disabled", false);
+                $("#pupilshotmeals").attr("readonly", false);
+                $("#nominaldrop").attr("disabled", false);
+                $("#departmentdrop").attr("disabled", false);
+                document.getElementById("submitbut").style.visibility = "visible";
+                document.getElementById("adddatebutton").style.visibility = "visible";
+                document.getElementById("addmultidatebutton").style.visibility = "visible";
+                $("#dates").find("tbody").find("tr").each(function () {
+                    document.getElementById("deletelink" + $(this).find("td:eq(0)").text().trim()).style.visibility = "visible";
+                });
+            }
+        });
+        function Edit() {
+            $("#head").html("Edit Request");
+            var role = '@Model.Role';
+            if ($("#startdate").val() != '') {
+                var start = $("#startdate").val();
+                var startmom = moment(start, "DD/MM/YYYY hh:mm:ss").format('YYYY-MM-DD HH:mm');
+            }
+            if ($("#enddate").val() != '') {
+                var end = $("#enddate").val();
+                var endmom = moment(end, "DD/MM/YYYY hh:mm:ss").format('YYYY-MM-DD HH:mm');
+            }
+            var startpick = flatpickr("#startdate", {
+                enableTime: true,
+                dateFormat: 'd/m/Y H:i',
+                "locale": {
+                    "firstDayOfWeek": 1
+                },
+                onChange: function (dateStr, dateObj) {
+                    if (!isNaN(new Date(dateStr)) && new Date(dateStr) != 'Invalid Date') {
+                        endpick.set("minDate", dateObj);
+                    }
+                }
+            });
+            startpick.setDate(startmom, true, "Y-m-d H:i");
+            var endpick = flatpickr("#enddate", {
+                enableTime: true,
+                dateFormat: 'd/m/Y H:i',
+                "locale": {
+                    "firstDayOfWeek": 1
+                }
+            });
+            if ($("#enddate").val() != '') {
+                endpick.setDate(endmom, true, "Y-m-d H:i");
+            }
+            if (role == "Admin") {
+                $("#event").attr("readonly", false);
+                $("#startdate").attr("readonly", false);
+                document.getElementById("startdate").style.backgroundColor = "#fff2e6";
+                $("#enddate").attr("readonly", false);
+                document.getElementById("enddate").style.backgroundColor = "#fff2e6";
+                $("#eventlocation").attr("readonly", false);
+                $("#labourrequired").attr("disabled", false);
+                $("#staffreq").attr("readonly", false);
+                $("#staffcost").attr("readonly", false);
+                $("#budgetnotes").attr("readonly", false);
+                document.getElementById("itemselect").style.visibility = "visible";
+                var rawItems = '@Html.Raw(Json.Encode(Model.RequestItems))'.replace(/[\n\r]/g, '');
+                var items = JSON.parse(rawItems);
+                $.each(items, function (key, value) {
+                    $("#" + value.Id + "staffno").attr("readonly", false);
+                    $("#" + value.Id + "pupilno").attr("readonly", false);
+                    $("#" + value.Id + "staffprice").attr("readonly", false);
+                    $("#" + value.Id + "pupilprice").attr("readonly", false);
+                    $("#" + value.Id + "cost").html("");
+                    document.getElementById(value.Id + "delete").style.visibility = "visible";
+                });
+                var newItemsCount = @(Model.RequestNewItems.Count());
+                if (newItemsCount == 0) {
+                    $("#newitemcheckbox").removeAttr("disabled");
+                }
+                document.getElementById("newitemselect").style.display = "block";
+                var rawNewItems = '@Html.Raw(Json.Encode(Model.RequestNewItems))'.replace(/[\n\r]/g, '');
+                var newItems = JSON.parse(rawNewItems);
+                $.each(newItems, function (key, value) {
+                    $("#" + value.Id + "newitemdesc").attr("readonly", false);
+                    $("#" + value.Id + "newstaffno").attr("readonly", false);
+                    $("#" + value.Id + "newpupilno").attr("readonly", false);
+                    $("#" + value.Id + "newstaffprice").attr("readonly", false);
+                    $("#" + value.Id + "newpupilprice").attr("readonly", false);
+                    $("#" + value.Id + "newalcohol").attr("disabled", false);
+                    document.getElementById(value.Id + "newdelete").style.visibility = "visible";
+                });
+                $("#notes").attr("readonly", false);
+                $("#replacinghotmeal").attr("disabled", false);
+                $("#pupilshotmeals").attr("readonly", false);
+                $("#nominaldrop").attr("disabled", false);
+                $("#departmentdrop").attr("disabled", false);
+                document.getElementById("submitbut").style.visibility = "visible";
+                document.getElementById("adddatebutton").style.visibility = "visible";
+                document.getElementById("addmultidatebutton").style.visibility = "visible";
+                $("#dates").find("tbody").find("tr").each(function () {
+                    document.getElementById("deletelink" + $(this).find("td:eq(0)").text().trim()).style.visibility = "visible";
+                });
+            }
+            else if (role == "Finance") {
+                $("#startdate").attr("readonly", false);
+                document.getElementById("startdate").style.backgroundColor = "#fff2e6";
+                $("#enddate").attr("readonly", false);
+                document.getElementById("enddate").style.backgroundColor = "#fff2e6";
+                $("#eventlocation").attr("readonly", false);
+                $("#labourrequired").attr("disabled", false);
+                $("#staffreq").attr("readonly", false);
+                $("#staffcost").attr("readonly", false);
+                $("#budgetnotes").attr("readonly", false);
+                document.getElementById("itemselect").style.visibility = "visible";
+                var rawItems = '@Html.Raw(Json.Encode(Model.RequestItems))'.replace(/[\n\r]/g, '');
+                var items = JSON.parse(rawItems);
+                $.each(items, function (key, value) {
+                    $("#" + value.Id + "staffno").attr("readonly", false);
+                    $("#" + value.Id + "pupilno").attr("readonly", false);
+                    $("#" + value.Id + "staffprice").attr("readonly", false);
+                    $("#" + value.Id + "pupilprice").attr("readonly", false);
+                    $("#" + value.Id + "cost").html("");
+                    document.getElementById(value.Id + "delete").style.visibility = "visible";
+                });
+                var newItemsCount = @(Model.RequestNewItems.Count());
+                if (newItemsCount == 0) {
+                    $("#newitemcheckbox").removeAttr("disabled");
+                }
+                document.getElementById("newitemselect").style.display = "block";
+                var rawNewItems = '@Html.Raw(Json.Encode(Model.RequestNewItems))'.replace(/[\n\r]/g, '');
+                var newItems = JSON.parse(rawNewItems);
+                $.each(newItems, function(key, value) {
+                    $("#" + value.Id + "newitemdesc").attr("readonly", false);
+                    $("#" + value.Id + "newstaffno").attr("readonly", false);
+                    $("#" + value.Id + "newpupilno").attr("readonly", false);
+                    $("#" + value.Id + "newstaffprice").attr("readonly", false);
+                    $("#" + value.Id + "newpupilprice").attr("readonly", false);
+                    $("#" + value.Id + "newalcohol").attr("disabled", false);
+                    document.getElementById(value.Id + "newdelete").style.visibility = "visible";
+                });
+                $("#notes").attr("readonly", false);
+                $("#pupilshotmeals").attr("readonly", false);
+                $("#nominaldrop").attr("disabled", false);
+                $("#departmentdrop").attr("disabled", false);
+                document.getElementById("submitbut").style.visibility = "visible";
+                document.getElementById("adddatebutton").style.visibility = "visible";
+                document.getElementById("addmultidatebutton").style.visibility = "visible";
+                $("#dates").find("tbody").find("tr").each(function () {
+                    document.getElementById("deletelink" + $(this).find("td:eq(0)").text().trim()).style.visibility = "visible";
+                });
+            }
+            else if (role == "Sodexo") {
+                $("#startdate").attr("readonly", false);
+                document.getElementById("startdate").style.backgroundColor = "#fff2e6";
+                $("#enddate").attr("readonly", false);
+                document.getElementById("enddate").style.backgroundColor = "#fff2e6";
+                $("#eventlocation").attr("readonly", false);
+                $("#labourrequired").attr("disabled", false);
+                $("#staffreq").attr("readonly", false);
+                $("#staffcost").attr("readonly", false);
+                $("#budgetnotes").attr("readonly", false);
+                document.getElementById("itemselect").style.visibility = "visible";
+                var rawItems = '@Html.Raw(Json.Encode(Model.RequestItems))'.replace(/[\n\r]/g, '');
+                var items = JSON.parse(rawItems);
+                $.each(items, function (key, value) {
+                    $("#" + value.Id + "staffno").attr("readonly", false);
+                    $("#" + value.Id + "pupilno").attr("readonly", false);
+                    $("#" + value.Id + "staffprice").attr("readonly", false);
+                    $("#" + value.Id + "pupilprice").attr("readonly", false);
+                    $("#" + value.Id + "cost").html("");
+                    document.getElementById(value.Id + "delete").style.visibility = "visible";
+                });
+                var newItemsCount = @(Model.RequestNewItems.Count());
+                if (newItemsCount == 0) {
+                    $("#newitemcheckbox").removeAttr("disabled");
+                }
+                document.getElementById("newitemselect").style.display = "block";
+                var rawNewItems = '@Html.Raw(Json.Encode(Model.RequestNewItems))'.replace(/[\n\r]/g, '');
+                var newItems = JSON.parse(rawNewItems);
+                $.each(newItems, function(key, value) {
+                    $("#" + value.Id + "newitemdesc").attr("readonly", false);
+                    $("#" + value.Id + "newstaffno").attr("readonly", false);
+                    $("#" + value.Id + "newpupilno").attr("readonly", false);
+                    $("#" + value.Id + "newstaffprice").attr("readonly", false);
+                    $("#" + value.Id + "newpupilprice").attr("readonly", false);
+                    $("#" + value.Id + "newalcohol").attr("disabled", false);
+                    document.getElementById(value.Id + "newdelete").style.visibility = "visible";
+                });
+                $("#notes").attr("readonly", false);
+                $("#pupilshotmeals").attr("readonly", false);
+                $("#nominaldrop").attr("disabled", false);
+                $("#departmentdrop").attr("disabled", false);
+                document.getElementById("submitbut").style.visibility = "visible";
+                document.getElementById("adddatebutton").style.visibility = "visible";
+                document.getElementById("addmultidatebutton").style.visibility = "visible";
+                $("#dates").find("tbody").find("tr").each(function () {
+                    document.getElementById("deletelink" + $(this).find("td:eq(0)").text().trim()).style.visibility = "visible";
+                });
+            }
+            else if (role == "BudgetHolder") {
+                $("#startdate").attr("readonly", false);
+                document.getElementById("startdate").style.backgroundColor = "#fff2e6";
+                $("#enddate").attr("readonly", false);
+                document.getElementById("enddate").style.backgroundColor = "#fff2e6";
+                $("#eventlocation").attr("readonly", false);
+                $("#labourrequired").attr("disabled", false);
+                $("#budgetnotes").attr("readonly", false);
+                document.getElementById("itemselect").style.visibility = "visible";
+                var rawItems = '@Html.Raw(Json.Encode(Model.RequestItems))'.replace(/[\n\r]/g, '');
+                var items = JSON.parse(rawItems);
+                $.each(items, function(key, value) {
+                    $("#" + value.Id + "staffno").attr("readonly", false);
+                    $("#" + value.Id + "pupilno").attr("readonly", false);
+                    $("#" + value.Id + "cost").html("");
+                    document.getElementById(value.Id + "delete").style.visibility = "visible";
+                });
+                var newItemsCount = @(Model.RequestNewItems.Count());
+                if (newItemsCount == 0) {
+                    $("#newitemcheckbox").removeAttr("disabled");
+                }
+                document.getElementById("newitemselect").style.display = "block";
+                var rawNewItems = '@Html.Raw(Json.Encode(Model.RequestNewItems))'.replace(/[\n\r]/g, '');
+                var newItems = JSON.parse(rawNewItems);
+                $.each(newItems, function(key, value) {
+                    $("#" + value.Id + "newitemdesc").attr("readonly", false);
+                    $("#" + value.Id + "newstaffno").attr("readonly", false);
+                    $("#" + value.Id + "newpupilno").attr("readonly", false);
+                    $("#" + value.Id + "newalcohol").attr("disabled", false);
+                    document.getElementById(value.Id + "newdelete").style.visibility = "visible";
+                });
+                $("#notes").attr("readonly", false);
+                $("#replacinghotmeal").attr("disabled", false);
+                $("#pupilshotmeals").attr("readonly", false);
+                $("#nominaldrop").attr("disabled", false);
+                $("#departmentdrop").attr("disabled", false);
+                document.getElementById("submitbut").style.visibility = "visible";
+                document.getElementById("adddatebutton").style.visibility = "visible";
+                document.getElementById("addmultidatebutton").style.visibility = "visible";
+                $("#dates").find("tbody").find("tr").each(function () {
+                    document.getElementById("deletelink" + $(this).find("td:eq(0)").text().trim()).style.visibility = "visible";
+                });
+            }
+            else if (role == "User") {
+                $("#event").attr("readonly", false);
+                $("#startdate").attr("readonly", false);
+                document.getElementById("startdate").style.backgroundColor = "#fff2e6"
+                $("#enddate").attr("readonly", false);
+                document.getElementById("enddate").style.backgroundColor = "#fff2e6"
+                $("#eventlocation").attr("readonly", false);
+                $("#labourrequired").attr("disabled", false);
+                $("#budgetnotes").attr("readonly", false);
+                document.getElementById("itemselect").style.visibility = "visible";
+                var rawItems = '@Html.Raw(Json.Encode(Model.RequestItems))'.replace(/[\n\r]/g, '');
+                var items = JSON.parse(rawItems);
+                $.each(items, function(key, value) {
+                    $("#" + value.Id + "staffno").attr("readonly", false);
+                    $("#" + value.Id + "pupilno").attr("readonly", false);
+                    $("#" + value.Id + "cost").html("");
+                    document.getElementById(value.Id + "delete").style.visibility = "visible";
+                });
+                var newItemsCount = @(Model.RequestNewItems.Count());
+                if (newItemsCount == 0) {
+                    $("#newitemcheckbox").removeAttr("disabled");
+                }
+                document.getElementById("newitemselect").style.display = "block";
+                var rawNewItems = '@Html.Raw(Json.Encode(Model.RequestNewItems))'.replace(/[\n\r]/g, '');
+                var newItems = JSON.parse(rawNewItems);
+                $.each(newItems, function(key, value) {
+                    $("#" + value.Id + "newitemdesc").attr("readonly", false);
+                    $("#" + value.Id + "newstaffno").attr("readonly", false);
+                    $("#" + value.Id + "newpupilprice").attr("readonly", false);
+                    $("#" + value.Id + "newalcohol").attr("readonly", false);
+                    document.getElementById(value.Id + "newdelete").style.visibility = "visible";
+                });
+                $("#notes").attr("readonly", false);
+                $("#replacinghotmeal").attr("disabled", false);
+                $("#pupilshotmeals").attr("readonly", false);
+                $("#nominaldrop").attr("disabled", false);
+                $("#departmentdrop").attr("disabled", false);
+                document.getElementById("submitbut").style.visibility = "visible";
+                document.getElementById("adddatebutton").style.visibility = "visible";
+                document.getElementById("addmultidatebutton").style.visibility = "visible";
+                $("#dates").find("tbody").find("tr").each(function () {
+                    document.getElementById("deletelink" + $(this).find("td:eq(0)").text().trim()).style.visibility = "visible";
+                });
+            }
+            document.getElementById("editbut").style.visibility = "hidden";
+            if (document.getElementById("approvebut")) {
+                document.getElementById("approvebut").style.visibility = "hidden";
+            }
+            if (document.getElementById("rejectbut")) {
+                document.getElementById("rejectbut").style.visibility = "hidden";
+            }
+        }
+        function AddDate() {
+            var tblrows = $("#dates").find("tbody").find("tr").length + 1;
+            var startdate = $("#startdate").val();
+            var enddate = $("#enddate").val();
+            var pattern = /(\d{2})\/(\d{2})\/(\d{4})\ (\d{2})\:(\d{2})/;
+            var start = new Date(startdate.replace(pattern, '$3-$2-$1' + 'T' + '$4' + ':' + '$5' + ':00'));
+            var end = new Date(enddate.replace(pattern, '$3-$2-$1' + 'T' + '$4' + ':' + '$5' + ':00'));
+            if (startdate.length > 1 && enddate.length > 1 && end - start >= 0) {
+                $("#dates").find("tbody").append(
+                    '<tr id="daterow' + tblrows + '"><td>' + tblrows + "</td><td>" + startdate + "</td><td>" + enddate + '</td><td><a onclick="DeleteDateRow(' + tblrows + ');return false" href="javascript:void(0);" name="swal">Delete</a></td></tr>'
+                );
+            }
+            else if (end - start < 0 && startdate.length > 1 && enddate.length > 1) {
+                swal('The end date must be after the start date.', '', 'info');
+            }
+            else {
+                swal('Please enter a start date & end date.', '', 'info');
+            }
+        }
+        function AddMultipleDates() {
+            document.getElementById("multipledatesdiv").style.display = "inline";
+            document.getElementById("addmultidatebut").style.visibility = "hidden";
+        }
+        function AddDates() {
+            var startdatec = $("#startdate").val();
+            var enddatec = $("#enddate").val();
+            if (startdatec.length < 1 | enddatec.length < 1) {
+                swal('Please enter a start date & end date.', '', 'info');
+            }
+            else {
+                var pattern = /(\d{2})\/(\d{2})\/(\d{4})\ (\d{2})\:(\d{2})/;
+                var start = new Date(startdatec.replace(pattern, '$3-$2-$1' + 'T' + '$4' + ':' + '$5' + ':00'));
+                var end = new Date(enddatec.replace(pattern, '$3-$2-$1' + 'T' + '$4' + ':' + '$5' + ':00'));
+                if (startdatec.length > 1 && enddatec.length > 1 && end - start >= 0) {
+                    var selectitem = $("#daterecurrence").val();
+                    var startdate = $("#startdate").val().split(' ')[0];
+                    var startdatereal = new Date(startdate.split('/')[2], startdate.split('/')[1] - 1, startdate.split('/')[0])
+                    var starttime = $("#startdate").val().split(' ')[1];
+                    var starttimems = (starttime.split(':')[0] * 3600 * 1000) + (starttime.split(':')[1] * 60 * 1000);
+                    var enddate = $("#enddate").val().split(' ')[0];
+                    var enddatereal = new Date(enddate.split('/')[2], enddate.split('/')[1] - 1, enddate.split('/')[0])
+                    var endtime = $("#enddate").val().split(' ')[1];
+                    var endtimems = (endtime.split(':')[0] * 3600 * 1000) + (endtime.split(':')[1] * 60 * 1000);
+                    var occurrences = $("#dateoccurrences").val();
+                    var rowstartdate = new Date(startdatereal.getTime() + starttimems);
+                    var rowenddate = new Date(startdatereal.getTime() + endtimems);
+                    var timezoneOffset = rowstartdate.getTimezoneOffset();
+                    for (let i = 1; i <= occurrences; i++) {
+                        if (rowenddate <= new Date(enddatereal.getTime() + endtimems)) {
+                            var tblrows = $("#dates").find("tbody").find("tr").length + 1;
+                            $("#dates").find("tbody").append(
+                                '<tr id="daterow' + tblrows + '"><td>' + tblrows + "</td><td>" + moment(rowstartdate).format("DD/MM/YYYY HH:mm") + "</td><td>" + moment(rowenddate).format("DD/MM/YYYY HH:mm") + '</td><td><a onclick="DeleteDateRow(' + tblrows + ');return false" href="javascript:void(0);" name="swal">Delete</a></td></tr>'
+                            );
+                            if (selectitem == "Daily") {
+                                rowstartdate = new Date(rowstartdate.getTime() + (24 * 60 * 60 * 1000));
+                                rowenddate = new Date(rowenddate.getTime() + (24 * 60 * 60 * 1000));
+                                if (timezoneOffset < rowstartdate.getTimezoneOffset()) {
+                                    rowstartdate = new Date(rowstartdate.getTime() + (60 * 60 * 1000));
+                                    rowenddate = new Date(rowenddate.getTime() + (60 * 60 * 1000));
+                                } else if (timezoneOffset > rowstartdate.getTimezoneOffset()) {
+                                    rowstartdate = new Date(rowstartdate.getTime() - (60 * 60 * 1000));
+                                    rowenddate = new Date(rowenddate.getTime() - (60 * 60 * 1000));
+                                }
+                            }
+                            if (selectitem == "Weekly") {
+                                rowstartdate = new Date(rowstartdate.getTime() + (7 * 24 * 60 * 60 * 1000));
+                                rowenddate = new Date(rowenddate.getTime() + (7 * 24 * 60 * 60 * 1000));
+                                if (timezoneOffset < rowstartdate.getTimezoneOffset()) {
+                                    rowstartdate = new Date(rowstartdate.getTime() + (60 * 60 * 1000));
+                                    rowenddate = new Date(rowenddate.getTime() + (60 * 60 * 1000));
+                                } else if (timezoneOffset > rowstartdate.getTimezoneOffset()) {
+                                    rowstartdate = new Date(rowstartdate.getTime() - (60 * 60 * 1000));
+                                    rowenddate = new Date(rowenddate.getTime() - (60 * 60 * 1000));
+                                }
+                            }
+                            if (selectitem == "Fortnightly") {
+                                rowstartdate = new Date(rowstartdate.getTime() + (14 * 24 * 60 * 60 * 1000));
+                                rowenddate = new Date(rowenddate.getTime() + (14 * 24 * 60 * 60 * 1000));
+                                if (timezoneOffset < rowstartdate.getTimezoneOffset()) {
+                                    rowstartdate = new Date(rowstartdate.getTime() + (60 * 60 * 1000));
+                                    rowenddate = new Date(rowenddate.getTime() + (60 * 60 * 1000));
+                                } else if (timezoneOffset > rowstartdate.getTimezoneOffset()) {
+                                    rowstartdate = new Date(rowstartdate.getTime() - (60 * 60 * 1000));
+                                    rowenddate = new Date(rowenddate.getTime() - (60 * 60 * 1000));
+                                }
+                            }
+                            if (selectitem == "Monthly") {
+                                rowstartdate = new Date(rowstartdate.setMonth(rowstartdate.getMonth() + 1));
+                                rowenddate = new Date(rowenddate.setMonth(rowenddate.getMonth() + 1));
+                            }
+                            timezoneOffset = rowstartdate.getTimezoneOffset();
+                        }
+                    }
+                }
+                else if (end - start < 0 && startdatec.length > 1 && enddatec.length > 1) {
+                    swal('The end date must be after the start date.', '', 'info');
+                }
+                else {
+                    swal('Please enter a start date & end date.', '', 'info');
+                }
+            }
+        }
+        function DeleteDateRow(e) {
+            document.getElementById("daterow" + e).remove();
+        }
+        $("#itemdrop").change(function () {
+            if ($(this).val().length > 0) {
+                $("#staffnumber").val(0);
+                $("#pupilnumber").val(0);
+                document.getElementById("additembut").style.visibility = "visible";
+                document.getElementById("nos").style.visibility = "visible";
+                document.getElementById("nop").style.visibility = "visible";
+                document.getElementById("but").style.visibility = "visible";
+                document.getElementById("nostb").style.visibility = "visible";
+                document.getElementById("noptb").style.visibility = "visible";
+                document.getElementById("butact").style.visibility = "visible";
+                document.getElementById("staffnumber").style.visibility = "visible";
+                document.getElementById("pupilnumber").style.visibility = "visible";
+            } else {
+                document.getElementById("additembut").style.visibility = "hidden";
+                document.getElementById("nos").style.visibility = "hidden";
+                document.getElementById("nop").style.visibility = "hidden";
+                document.getElementById("but").style.visibility = "hidden";
+                document.getElementById("nostb").style.visibility = "hidden";
+                document.getElementById("noptb").style.visibility = "hidden";
+                document.getElementById("butact").style.visibility = "hidden";
+                document.getElementById("staffnumber").style.visibility = "hidden";
+                document.getElementById("pupilnumber").style.visibility = "hidden";
+            }
+        });
+        function AddItem() {
+            if ($("#itemdrop").val().length > 0) {
+                var rawItems = '@Html.Raw(Json.Encode(Model.ItemList))';
+                var items = JSON.parse(rawItems);
+                var item = items.find(x => x.Id.toString() === $("#itemdrop").val().toString());
+                var staffno = $("#staffnumber").val();
+                var pupilno = $("#pupilnumber").val();
+                var tblrows = $("#items").find("tbody").find("tr").length + 1;
+                var totalitemcost = (item.StaffPrice * staffno) + (item.PupilPrice * pupilno)
+                $("#items").find("tbody").append(
+                    '<tr id="itemrow' + tblrows + '"><td style="vertical-align: middle;">' + item.Description + '</td><td><input class="form-control" data-val="true" data-val-number="The field Staff Price must be a number." data-val-required="The Staff Price field is required." name="item.StaffPrice" type="number" step="0.01" value="' + item.StaffPrice + '"></td><td><input class="form-control" data-val="true" data-val-number="The field Pupil Price must be a number." data-val-required="The Pupil Price field is required." name="item.PupilPrice" type="number" step="0.01" value="' + item.PupilPrice + '"></td><td><input class="form-control" data-val="true" data-val-number="The field Staff Number must be a number." data-val-required="The Staff Number field is required." name="item.StaffNumber" type="number" value="' + staffno + '"></td><td><input class="form-control" data-val="true" data-val-number="The field Pupil Number must be a number." data-val-required="The Pupil Number field is required." name="item.PupilNumber" type="number" value="' + pupilno + '"></td><td style="vertical-align: middle;">' + totalitemcost.toFixed(2) + '</td><td style="vertical-align: middle;"><a onclick="DeleteRow(' + tblrows + ');return false" href="javascript:void(0);" name="swal">Delete</a></td></tr>'
+                );
+                $("#itemdrop").val(null);
+                $("#staffnumber").val("");
+                $("#pupilnumber").val("");
+                document.getElementById("additembut").style.visibility = "hidden";
+                document.getElementById("nos").style.visibility = "hidden";
+                document.getElementById("nop").style.visibility = "hidden";
+                document.getElementById("but").style.visibility = "hidden";
+                document.getElementById("nostb").style.visibility = "hidden";
+                document.getElementById("noptb").style.visibility = "hidden";
+                document.getElementById("butact").style.visibility = "hidden";
+                document.getElementById("staffnumber").style.visibility = "hidden";
+                document.getElementById("pupilnumber").style.visibility = "hidden";
+                var itemtotals = 0;
+                $("#items").find("tbody").find("tr").each(function () {
+                    itemtotals += parseFloat($(this).find("td:eq(5)").text().trim());
+                });
+                $("#itemeventtotals").text("Total (per Event) £" + itemtotals.toFixed(2));
+                var tblrows = $("#dates").find("tbody").find("tr").length;
+                itemtotals *= tblrows;
+                $("#itemtotals").text("Total £" + itemtotals.toFixed(2));
+                var lunchtime = false;
+                var datesno = $("#dates").find("tbody").find("tr").length;
+                if ($("#startdate").val().length == 0 && datesno == 0) {
+                    lunchtime = true;
+                } else if (datesno == 0) {
+                    var starttime = $("#startdate").val().split(' ')[1];
+                    var starttimems = (starttime.split(':')[0] * 3600 * 1000) + (starttime.split(':')[1] * 60 * 1000);
+                    if (starttimems <= 50400000) {
+                        lunchtime = true;
+                    }
+                } else {
+                    $('#dates').find("tbody").find("tr").each(function () {
+                        var starttime = $(this).find("td:eq(1)").text().trim().split(' ')[1];
+                        var starttimems = (starttime.split(':')[0] * 3600 * 1000) + (starttime.split(':')[1] * 60 * 1000);
+                        if (starttimems <= 50400000) {
+                            lunchtime = true;
+                        }
+                    });
+                }
+                pupilno = 0;
+                $("#items").find("tbody").find("tr").each(function () {
+                    if ($(this).find("td:eq(0)").text().trim() == 'Packed Lunch/Tea') {
+                        pupilno += parseInt($(this).find("td:eq(4) [type='number']").val().trim()) || 0;
+                    }
+                });
+                if (item.Description == 'Packed Lunch/Tea' && pupilno > 0 && lunchtime) {
+                    $('#replacinghotmeal').prop("checked", true);
+                    $('#pupilshotmeals').val(Math.floor(pupilno * 0.91));
+                    document.getElementById("lunchfigure").style.display = "inline";
+                }
+            }
+        }
+        function DeleteRow(e) {
+            var row = document.getElementById("itemrow" + e);
+            var itemdesc = $(row).find("td:eq(0)").text().trim();
+            var pupilno = $(row).find("td:eq(4) input[type='number']").val().trim();
+            if (itemdesc == 'Packed Lunch/Tea' && pupilno > 0) {
+                $('#replacinghotmeal').prop("checked", false);
+                $('#pupilshotmeals').val(0);
+                document.getElementById("lunchfigure").style.display = "none";
+            }
+            row.remove();
+            var tblrows = $("#items").find("tbody").find("tr").length;
+            if (tblrows > 0) {
+                var itemtotals = 0;
+                $("#items").find("tbody").find("tr").each(function () {
+                    itemtotals += parseFloat($(this).find("td:eq(5)").text().trim());
+                });
+                $("#itemeventtotals").text("Total (per Event) £" + itemtotals.toFixed(2));
+                var tblrows = $("#dates").find("tbody").find("tr").length;
+                itemtotals *= tblrows;
+                $("#itemtotals").text("Total £" + itemtotals.toFixed(2));
+            }
+            else {
+                $("#itemeventtotals").text("Total (per Event) £0.00");
+                $("#itemtotals").text("Total £0.00");
+            }
+        }
+        $("#nominaldrop").change(function () {
+            var rawBudgets = '@Html.Raw(Json.Encode(Model.BudgetList))';
+            var budgets = JSON.parse(rawBudgets);
+            var nominalbuds = budgets.find(x => x.Nominal.Id.toString() === $("#nominaldrop").val());
+            var vis = 0;
+            $("#departmentdrop").find("option").each(function () {
+                var result = [];
+                var depval = this.value.toString();
+                $.each(nominalbuds, function (key, value) {
+                    if (key == "Department" && value != null && depval == value.Id.toString()) {
+                        result.push(value);
+                    }
+                })
+                if (result.length > 0) {
+                    this.hidden = false;
+                    vis = vis + 1;
+                } else {
+                    this.hidden = true;
+                }
+            });
+            if (vis > 0) {
+                $('#departmentdrop').next(".select2-container").show();
+            } else {
+                $('#departmentdrop').next(".select2-container").hide();
+                $("#departmentdrop").val(null).trigger('change');
+            }
+            if ($("#nominaldrop").val() == 3) {
+                document.getElementById("budgetnotesdiv").style.display = "inline";
+            } else {
+                document.getElementById("budgetnotesdiv").style.display = "none";
+            }
+        });
+        $("#newitemcheckbox").change(function () {
+            if (this.checked) {
+                document.getElementById("newitemtablediv").style.display = "inline";
+            } else {
+                document.getElementById("newitemtablediv").style.display = "none";
+            }
+        });
+        $("#newitemdescription").on('input', function () {
+            if ($("#newitemdescription").val().length > 2) {
+                $("#newstaffnumber").val(0);
+                $("#newpupilnumber").val(0);
+                document.getElementById("addnewitembut").style.visibility = "visible";
+                document.getElementById("nosn").style.visibility = "visible";
+                document.getElementById("nopn").style.visibility = "visible";
+                document.getElementById("can").style.visibility = "visible";
+                document.getElementById("butn").style.visibility = "visible";
+                document.getElementById("nostbn").style.visibility = "visible";
+                document.getElementById("noptbn").style.visibility = "visible";
+                document.getElementById("catbn").style.visibility = "visible";
+                document.getElementById("butactn").style.visibility = "visible";
+                document.getElementById("newstaffnumber").style.visibility = "visible";
+                document.getElementById("newpupilnumber").style.visibility = "visible";
+                document.getElementById("newcontainsalco").style.visibility = "visible";
+            } else {
+                document.getElementById("addnewitembut").style.visibility = "hidden";
+                document.getElementById("nosn").style.visibility = "hidden";
+                document.getElementById("nopn").style.visibility = "hidden";
+                document.getElementById("can").style.visibility = "hidden";
+                document.getElementById("butn").style.visibility = "hidden";
+                document.getElementById("nostbn").style.visibility = "hidden";
+                document.getElementById("noptbn").style.visibility = "hidden";
+                document.getElementById("catbn").style.visibility = "hidden";
+                document.getElementById("butactn").style.visibility = "hidden";
+                document.getElementById("newstaffnumber").style.visibility = "hidden";
+                document.getElementById("newpupilnumber").style.visibility = "hidden";
+                document.getElementById("newcontainsalco").style.visibility = "hidden";
+            }
+        });
+        function AddNewItem() {
+            var role = '@Model.Role';
+            if ($("#newitemdescription").val().length > 2) {
+                var item = $("#newitemdescription").val();
+                var staffno = $("#newstaffnumber").val();
+                var pupilno = $("#newpupilnumber").val();
+                var alco = document.getElementById("newcontainsalco").checked;
+                if (staffno && pupilno) {
+                    var tblrows = $("#newitems").find("tbody").find("tr").length + 1;
+                    var newItemsCount = @(Model.RequestNewItems.Count());
+                    if (role == "Admin" | role == "Sodexo") {
+                        if (alco) {
+                            $("#newitems").find("tbody").append(
+                                '<tr id="newitemrow' + tblrows + '"><td><input class="form-control" data-val="true" data-val-required="The Item field is required." name="item.NewItem" type="text" value="' + item + '" ></td><td><input class="form-control" data-val="true" data-val-number="The field Staff Number must be a number." data-val-required="The Staff Number field is required." name="item.NewStaffNumber" type="number" value="' + staffno + '"></td><td><input class="form-control" data-val="true" data-val-number="The field Pupil Number must be a number." data-val-required="The Pupil Number field is required." name="item.NewPupilNumber" type="number" value="' + pupilno + '"></td><td><input class="form-control" data-val="true" data-val-number="The field Staff Cost must be a number." data-val-required="The Staff Cost field is required." name="item.NewStaffCost" type="number" value="0" step="0.01"></td><td><input class="form-control" data-val="true" data-val-number="The field Pupil Cost must be a number." data-val-required="The Pupil Cost field is required." name="item.NewPupilCost" type="number" value="0" step="0.01"></td>£0.00<td>' + '</td><td style="text-align: center;"><input type="checkbox" name="item.Alcohol" checked="checked"></td><td><a onclick="DeleteNewRow(' + tblrows + ');return false" href="javascript:void(0);" name="swal">Delete</a></td></tr>'
+                            );
+                        } else {
+                            $("#newitems").find("tbody").append(
+                                '<tr id="newitemrow' + tblrows + '"><td><input class="form-control" data-val="true" data-val-required="The Item field is required." name="item.NewItem" type="text" value="' + item + '" ></td><td><input class="form-control" data-val="true" data-val-number="The field Staff Number must be a number." data-val-required="The Staff Number field is required." name="item.NewStaffNumber" type="number" value="' + staffno + '"></td><td><input class="form-control" data-val="true" data-val-number="The field Pupil Number must be a number." data-val-required="The Pupil Number field is required." name="item.NewPupilNumber" type="number" value="' + pupilno + '"></td><td><input class="form-control" data-val="true" data-val-number="The field Staff Cost must be a number." data-val-required="The Staff Cost field is required." name="item.NewStaffCost" type="number" value="0" step="0.01"></td><td><input class="form-control" data-val="true" data-val-number="The field Pupil Cost must be a number." data-val-required="The Pupil Cost field is required." name="item.NewPupilCost" type="number" value="0" step="0.01"></td>£0.00<td>' + '</td><td style="text-align: center;"><input type="checkbox" name="item.Alcohol"></td><td><a onclick="DeleteNewRow(' + tblrows + ');return false" href="javascript:void(0);" name="swal">Delete</a></td></tr>'
+                            );
+                        }
+                    } else if (newItemsCount > 0) {
+
+                    } else {
+                        if (alco) {
+                            $("#newitems").find("tbody").append(
+                                '<tr id="newitemrow' + tblrows + '"><td>' + item + '</td><td><input class="form-control" data-val="true" data-val-number="The field Staff Number must be a number." data-val-required="The Staff Number field is required." name="item.NewStaffNumber" type="number" value="' + staffno + '"></td><td><input class="form-control" data-val="true" data-val-number="The field Pupil Number must be a number." data-val-required="The Pupil Number field is required." name="item.NewPupilNumber" type="number" value="' + pupilno + '"></td><td style="text-align: center;"><input type="checkbox" name="item.Alcohol" checked="checked"></td><td><a onclick="DeleteNewRow(' + tblrows + ');return false" href="javascript:void(0);" name="swal">Delete</a></td></tr>'
+                            );
+                        } else {
+                            $("#newitems").find("tbody").append(
+                                '<tr id="newitemrow' + tblrows + '"><td>' + item + '</td><td><input class="form-control" data-val="true" data-val-number="The field Staff Number must be a number." data-val-required="The Staff Number field is required." name="item.NewStaffNumber" type="number" value="' + staffno + '"></td><td><input class="form-control" data-val="true" data-val-number="The field Pupil Number must be a number." data-val-required="The Pupil Number field is required." name="item.NewPupilNumber" type="number" value="' + pupilno + '"></td><td style="text-align: center;"><input type="checkbox" name="item.Alcohol"></td><td><a onclick="DeleteNewRow(' + tblrows + ');return false" href="javascript:void(0);" name="swal">Delete</a></td></tr>'
+                            );
+                        }
+                    }
+                    $("#newitemdescription").val(null);
+                    $("#newstaffnumber").val("");
+                    $("#newpupilnumber").val("");
+                    document.getElementById("newcontainsalco").checked = false
+                    document.getElementById("addnewitembut").style.visibility = "hidden";
+                    document.getElementById("nosn").style.visibility = "hidden";
+                    document.getElementById("nopn").style.visibility = "hidden";
+                    document.getElementById("can").style.visibility = "hidden";
+                    document.getElementById("butn").style.visibility = "hidden";
+                    document.getElementById("nostbn").style.visibility = "hidden";
+                    document.getElementById("noptbn").style.visibility = "hidden";
+                    document.getElementById("catbn").style.visibility = "hidden";
+                    document.getElementById("butactn").style.visibility = "hidden";
+                    document.getElementById("newstaffnumber").style.visibility = "hidden";
+                    document.getElementById("newpupilnumber").style.visibility = "hidden";
+                    document.getElementById("newcontainsalco").style.visibility = "hidden";
+                }
+            } else {
+                swal('Please enter staff & pupil numbers.', '', 'info');
+            }
+        }
+        function DeleteNewRow(e) {
+            document.getElementById("newitemrow" + e).remove();
+            var itemrows = $("#newitems").find("tbody").find("tr").length;
+            if (itemrows == 0 && $("#newitemcheckbox").attr("disabled")) {
+                $("#newitemcheckbox").removeAttr("disabled");
+            }
+        }
+        $('#replacinghotmeal').change(function () {
+            if (document.getElementById('replacinghotmeal').checked) {
+                swal({
+                    title: "Would you like to calculate 91% pupils having hot meals?",
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes',
+                    cancelButtonText: 'No',
+                    cancelButtonClass: 'btn-danger',
+                    showDenyButton: true,
+                    denyButtonText: 'No',
+                    closeOnConfirm: false
+                },
+                    function (isConfirm) {
+                        if (isConfirm) {
+                            swal({
+                                title: 'Please enter the total number of pupils.',
+                                type: 'input',
+                                showCancelButton: true,
+                                inputPlaceholder: 'Number of pupils',
+                                inputClass: "swal"
+                            }, function (inputValue) {
+                                if (inputValue !== false && !isNaN(inputValue)) {
+                                    var pupilno = Math.floor(Number(inputValue));
+                                    $('#pupilshotmeals').val(Math.floor(pupilno * 0.91));
+                                }
+                            });
+                        }
+                    });
+            }
+        });
+        function SubmitRequest(scope) {
+            var errors = "";
+            var reference = $('#event').val();
+            if (reference.length < 1) {
+                errors += 'Please enter a reference.\n';
+            }
+            var daterows = $("#dates").find("tbody").find("tr").length;
+            if (daterows == 0) {
+                errors += 'Please add dates.\n';
+            }
+            var itemrows = $("#items").find("tbody").find("tr").length;
+            var newitemrows = $("#newitems").find("tbody").find("tr").length;
+            if (itemrows + newitemrows == 0) {
+                errors += 'Please add items.\n';
+            }
+            var nominal = $('#nominaldrop').val();
+            if (nominal.length == 0) {
+                errors += 'Please select a Nominal code.\n';
+            } else if (nominal == 3 && $("#budgetnotes").val().length < 2) {
+                errors += 'Please enter the GP Budget Code.\n';
+            }
+            var department = $('#departmentdrop').val();
+            if (document.getElementById("departmentdrop").style.visibility == 'visible' && department.length == 0) {
+                errors += 'Please select a Department code.\n';
+            }
+            if (reference.length > 1 && daterows > 0 && itemrows + newitemrows > 0 && nominal.length > 0 && (document.getElementById("departmentdrop").style.visibility == 'hidden' | department.length > 0) && (nominal != 3 | (nominal == 3 && $("#budgetnotes").val().length > 1))) {
+                var table = $("#items");
+                var items = "";
+                table.find("tbody").find("tr").each(function () {
+                    var staffNo = $(this).find("td:eq(3) input[type='number']").val().trim();
+                    if (staffNo.length == 0) {
+                        staffNo = 0;
+                    }
+                    var pupilNo = $(this).find("td:eq(4) input[type='number']").val().trim();
+                    if (pupilNo.length == 0) {
+                        pupilNo = 0;
+                    }
+                    items = items + '{"ItemDesc": "' + $(this).find("td:eq(0)").text().trim() + '", "StaffNo": "' + staffNo + '", "PupilNo": "' + pupilNo + '"},'
+                });
+                if (items != "" && items != '{"ItemDesc":"", "StaffNo": "", "PupilNo": ""},') {
+                    items = "[" + items.substring(0, items.length - 1) + "]";
+                }
+                else {
+                    items = "[]";
+                }
+                $("#requestform").append(
+                    '<div class="form-group"><input name="RequestItems" type="hidden" id="requestitemstext"></div>'
+                );
+                $("#requestitemstext").val(items);
+                var role = '@Model.Role';
+                var newtable = $("#newitems");
+                var newitems = "";
+                newtable.find("tbody").find("tr").each(function () {
+                    var cols = $(this).find("td").length;
+                    var staffNo = $(this).find("td:eq(1) input[type='number']").val().trim();
+                    if (staffNo.length == 0) {
+                        staffNo = 0;
+                    }
+                    var pupilNo = $(this).find("td:eq(2) input[type='number']").val().trim();
+                    if (pupilNo.length == 0) {
+                        pupilNo = 0;
+                    }
+                    if (cols > 6) {
+                        var staffCost = $(this).find("td:eq(3) input[type='number']").val().trim();
+                        if (staffCost.length == 0) {
+                            staffCost = 0;
+                        }
+                        var pupilCost = $(this).find("td:eq(4) input[type='number']").val().trim();
+                        if (pupilCost.length == 0) {
+                            pupilCost = 0;
+                        }
+                        var alco = $(this).find("td:eq(6) input[type='checkbox']").prop('checked');
+                        newitems = newitems + '{"ItemDesc": "' + $(this).find("td:eq(0) input[type='text']").val().trim() + '", "StaffNo": "' + staffNo + '", "PupilNo": "' + pupilNo + '", "StaffCost": "' + staffCost + '", "PupilCost": "' + pupilCost + '", "Alcohol": "' + alco + '"},'
+                    } else {
+                        var alco = $(this).find("td:eq(3) input[type='checkbox']").prop('checked');
+                        newitems = newitems + '{"ItemDesc": "' + $(this).find("td:eq(0) input[type='text']").val().trim() + '", "StaffNo": "' + staffNo + '", "PupilNo": "' + pupilNo + '", "StaffCost": "' + 0 + '", "PupilCost": "' + 0 + '", "Alcohol": "' + alco + '"},'
+                    }
+                });
+                if (newitems != "" && newitems != '{"ItemDesc":"", "StaffNo": "", "PupilNo": "", "Alcohol": ""},') {
+                    newitems = "[" + newitems.substring(0, newitems.length - 1) + "]";
+                }
+                else {
+                    newitems = "[]";
+                }
+                $("#requestform").append(
+                    '<div class="form-group"><input name="RequestNewItems" type="hidden" id="newrequestitemstext"></div>'
+                );
+                $("#newrequestitemstext").val(newitems);
+                var datetable = $("#dates");
+                var dates = "";
+                datetable.find("tbody").find("tr").each(function () {
+                    dates = dates + '{"Event": "' + $(this).find("td:eq(0)").text().trim() + '", "Start": "' + $(this).find("td:eq(1)").text().trim() + '", "End": "' + $(this).find("td:eq(2)").text().trim() + '"},'
+                });
+                if (dates != "" && dates != '{"Event":"", "Start": "", "End": ""},') {
+                    dates = "[" + dates.substring(0, dates.length - 1) + "]";
+                }
+                else {
+                    dates = "[]";
+                }
+                $("#requestform").append(
+                    '<div class="form-group"><input name="RequestDates" type="hidden" id="requestdatestext"></div>'
+                );
+                $("#requestdatestext").val(dates);
+                return true;
+            }
+            else {
+                swal(errors.trim(), '', 'info');
+                return false;
+            }
+        }
+        function Confirm(scope, e, t) {
+            e.preventDefault();
+            swal({
+                title: "Are you sure you want to " + t + "?",
+                text: 'Press escape to cancel',
+                icon: 'warning',
+                buttons: true
+                }, function(confirm) {
+                    if (confirm) {
+                        scope.submit();
+                    }
+                });
+        }
+        function SaveDraft(scope) {
+            var ref = $('#event').val();
+            if (ref != null && ref.length > 1) {
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftId" type="hidden" id="draftid"></div>'
+                );
+                $("#draftid").val('@(Model.Request.Id)');
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftReference" type="hidden" id="draftreference"></div>'
+                );
+                $("#draftreference").val(ref);
+                var datetable = $("#dates");
+                var dates = "";
+                datetable.find("tbody").find("tr").each(function () {
+                    dates = dates + '{"Event": "' + $(this).find("td:eq(0)").text().trim() + '", "Start": "' + $(this).find("td:eq(1)").text().trim() + '", "End": "' + $(this).find("td:eq(2)").text().trim() + '"},'
+                });
+                if (dates != "" && dates != '{"Event":"", "Start": "", "End": ""},') {
+                    dates = "[" + dates.substring(0, dates.length - 1) + "]";
+                }
+                else {
+                    dates = "[]";
+                }
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftRequestDates" type="hidden" id="draftrequestdatestext"></div>'
+                );
+                $("#draftrequestdatestext").val(dates);
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftLocation" type="hidden" id="draftlocation"></div>'
+                );
+                $("#draftlocation").val($("#eventlocation").val());
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftLabour" type="hidden" id="draftlabour"></div>'
+                );
+                $("#draftlabour").val(document.getElementById("labourrequired").checked);
+                var table = $("#items");
+                var items = "";
+                table.find("tbody").find("tr").each(function () {
+                    var staffNo = $(this).find("td:eq(3) input[type='number']").val().trim();
+                    if (staffNo.length == 0) {
+                        staffNo = 0;
+                    }
+                    var pupilNo = $(this).find("td:eq(4) input[type='number']").val().trim();
+                    if (pupilNo.length == 0) {
+                        pupilNo = 0;
+                    }
+                    items = items + '{"ItemDesc": "' + $(this).find("td:eq(0)").text().trim() + '", "StaffNo": "' + staffNo + '", "PupilNo": "' + pupilNo + '"},'
+                });
+                if (items != "" && items != '{"ItemDesc":"", "StaffNo": "", "PupilNo": ""},') {
+                    items = "[" + items.substring(0, items.length - 1) + "]";
+                }
+                else {
+                    items = "[]";
+                }
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftItems" type="hidden" id="draftitemstext"></div>'
+                );
+                $("#draftitemstext").val(items);
+                var newtable = $("#newitems");
+                var newitems = "";
+                newtable.find("tbody").find("tr").each(function () {
+                    var staffNo = $(this).find("td:eq(1) input[type='number']").val().trim();
+                    if (staffNo.length == 0) {
+                        staffNo = 0;
+                    }
+                    var pupilNo = $(this).find("td:eq(2) input[type='number']").val().trim();
+                    if (pupilNo.length == 0) {
+                        pupilNo = 0;
+                    }
+                    var alco = $(this).find("td:eq(3) input[type='checkbox']").prop('checked');
+                    newitems = newitems + '{"ItemDesc": "' + $(this).find("td:eq(0)").text().trim() + '", "StaffNo": "' + staffNo + '", "PupilNo": "' + pupilNo + '", "Alcohol": "' + alco + '"},'
+                });
+                if (newitems != "" && newitems != '{"ItemDesc":"", "StaffNo": "", "PupilNo": "", "Alcohol": ""},') {
+                    newitems = "[" + newitems.substring(0, newitems.length - 1) + "]";
+                }
+                else {
+                    newitems = "[]";
+                }
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftNewItems" type="hidden" id="draftnewitemstext"></div>'
+                );
+                $("#draftnewitemstext").val(newitems);
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftNotes" type="hidden" id="draftnotes"></div>'
+                );
+                $("#draftnotes").val($('#notes').val());
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftHotMeals" type="hidden" id="drafthotmeals"></div>'
+                );
+                $("#drafthotmeals").val(document.getElementById("replacinghotmeal").checked);
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftHotMealsNo" type="hidden" id="drafthotmealsno"></div>'
+                );
+                $("#drafthotmealsno").val($("#pupilshotmeals").val());
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftNominal" type="hidden" id="draftnominal"></div>'
+                );
+                $("#draftnominal").val($("#nominaldrop").val());
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftDepartment" type="hidden" id="draftdepartment"></div>'
+                );
+                $("#draftdepartment").val($("#departmentdrop").val());
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftBudgetNotes" type="hidden" id="draftbudgetnotes"></div>'
+                );
+                $("#draftbudgetnotes").val($("#budgetnotes").val());
+                return true;
+            } else {
+                swal('Please enter a reference.', '', 'info');
+                return false;
+            }
+        }
+        function ViewAudit() {
+            $("#audit").dialog({
+                width: 640
+            });
+        }
+        function ConfirmCancel(i) {
+            swal({
+                title: "Are you sure you want to cancel this date?",
+                showCancelButton: true,
+                confirmButtonText: 'Yes',
+                cancelButtonText: 'No',
+                icon: 'warning'
+            }, function (isConfirm) {
+                if (isConfirm) {
+                    window.location.href = "/Catering/CancelDate/" + i;
+                }
+            });
+        }
+    </script>
+}

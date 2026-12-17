@@ -1,0 +1,1062 @@
+﻿@model KESForms.ViewModels.NewFacilitiesRequestViewModel
+@{
+    ViewBag.Title = "New Facilities Requirements Request";
+}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+
+<br />
+<h2>Facilities Requirements for Public Function</h2>
+<h4><b>Please enter as much details as possible in order that the Facilities Department have a clear image of what is required, thank you.</b></h4>
+@using (Html.BeginForm("SaveDraft", "Facilities", FormMethod.Post, new { onsubmit = "return SaveDraft(this); return false", @id = "draftform", @enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    <button type="submit" class="btn-primary">Save Draft</button>
+}
+<br />
+@using (Html.BeginForm("Create", "Facilities", Model, FormMethod.Post, new { onsubmit = "return SubmitRequest(this); return false", @id = "requestform", @enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    <div style="border: thin solid black; padding-left: 10px;">
+        <h4><b>Main Details</b></h4>
+        <div class="form-group">
+            @Html.LabelFor(m => m.Request.Event)
+            @Html.TextBoxFor(m => m.Request.Event, new { @class = "form-control", @id = "event" })
+        </div>
+        <div class="form-group row-no-gutters">
+            <div class="col-md-3" style="margin-right: 10px;">
+                @Html.LabelFor(m => m.Request.EventStartDateTime)
+                @Html.TextBoxFor(m => m.Request.EventStartDateTime, new { @class = "form-control-custom", @id = "startdate" })
+            </div>
+            <div class="col-md-3" style="margin-right: 10px;">
+                @Html.LabelFor(m => m.Request.EventEndDateTime)
+                @Html.TextBoxFor(m => m.Request.EventEndDateTime, new { @class = "form-control-custom", @id = "enddate" })
+            </div>
+            <br />
+            <div class="col-md-2">
+                <input class="btn-primary" type="button" value="Add Date" onclick="AddDate()" style="margin-top:8px;" id="adddatebut" />
+            </div>
+            <div class="col-md-2">
+                <input class="btn-primary" type="button" value="Add Multiple Dates" onclick="AddMultipleDates()" style="margin-top:8px;" id="addmultidatebut" />
+            </div>
+            <div id="multipledatesdiv" style="display: none">
+                <br />
+                <br />
+                <div class="col-md-4">
+                    @Html.Label("Recurrence")
+                    <select id="daterecurrence" class="form-control">
+                        <option>Daily</option>
+                        <option>Weekly</option>
+                        <option>Fortnightly</option>
+                        <option>Monthly</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    @Html.Label("Number of Occurrences")
+                    @Html.TextBox("DateOccurrences", 1, new { @class = "form-control", @id = "dateoccurrences", @type = "number" })
+                </div>
+                <div class="col-md-4">
+                    <input class="btn-primary" type="button" value="Add Dates" onclick="AddDates()" style="margin-top:30px;" />
+                </div>
+            </div>
+            <div>
+                <table class="table table-condensed" id="dates">
+                    <thead>
+                        <tr>
+                            <th>
+                                @Html.DisplayNameFor(m => m.RequestDate.Event)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(m => m.RequestDate.EventStartDateTime)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(m => m.RequestDate.EventEndDateTime)
+                            </th>
+                            <th>
+
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.RequestDatesList != null)
+                        {
+                            foreach (var date in Model.RequestDatesList.OrderBy(d => d.EventStartDateTime.Ticks))
+                            {
+                                <tr id="daterow@(date.Event)">
+                                    <td>
+                                        @Html.DisplayFor(m => date.Event)
+                                    </td>
+                                    <td>
+                                        @string.Format("{0:dd/MM/yyyy HH:mm}", date.EventStartDateTime)
+                                    </td>
+                                    <td>
+                                        @string.Format("{0:dd/MM/yyyy HH:mm}", date.EventEndDateTime)
+                                    </td>
+                                    <td>
+                                        <a id="deletelink@(date.Event)" onclick="DeleteDateRow(@(date.Event));return false" href="javascript:void(0);" style="visibility: hidden;" name="swal">Delete</a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="form-group">
+            @Html.LabelFor(m => m.Request.Attendees)
+            @Html.TextBoxFor(m => m.Request.Attendees, new { @class = "form-control", @type = "number", @Value = "0" })
+        </div>
+    </div>
+    <div style="border: thin solid black; padding-left: 10px; margin-top: 5px;">
+        <h4><b>Time Required for Your Own Set Up of the Area?</b></h4>
+        <h5><b>Note:</b> Please remember to include this time in your room booking.</h5>
+        <div class="form-group row-no-gutters table-responsive">
+            <div class="col-md-3" style="margin-right: 10px;">
+                @Html.LabelFor(m => m.Request.NoOfOrganisers)
+                @Html.TextBoxFor(m => m.Request.NoOfOrganisers, new { @class = "form-control", @type = "number", @Value = "0" })
+            </div>
+            <div class="col-md-3">
+                @Html.LabelFor(m => m.Request.OrganisingDateTime)
+                @Html.TextBoxFor(m => m.Request.OrganisingDateTime, new { @class = "form-control-custom", @id = "organisingdate" })
+            </div>
+            <div class="col-md-4" style="text-align:center; padding-top:15px;">
+                @Html.LabelFor(m => m.Request.StaffRequired)
+                @Html.CheckBoxFor(m => m.Request.StaffRequired)
+            </div>
+        </div>
+    </div>
+    <div class="table-responsive" style="border: thin solid black; padding-left: 10px; margin-top: 5px;">
+        <h4><b>Access Required for the Event</b></h4>
+        <h5><b>Note:</b> Please remember to contact Data if a gate code is required for the access.</h5>
+        <div class="form-group row-no-gutters">
+            <div style="width: 50%; float: left;">
+                <table class="table-condensed">
+                    <thead>
+                        <tr>
+                            <th style="width: 35%">
+                                Request Gate Access
+                            </th>
+                            <th id="ghope" style="visibility:hidden">
+                                @Html.DisplayNameFor(m => m.Access.AccessStartTime)
+                            </th>
+                            <th id="ghclo" style="visibility:hidden">
+                                @Html.DisplayNameFor(m => m.Access.AccessEndTime)
+                            </th>
+                            <th id="ghbut" style="visibility:hidden">
+
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                @Html.DropDownListFor(m => m.AccessMethodId, Model.AccessMethods.Where(a => a.Group.Name == "Gate"), "Select a Gate", new { @class = "form-control", @id = "gateselect" })
+                            </td>
+                            <td id="gbope" style="visibility:hidden">
+                                @Html.TextBoxFor(m => m.Access.AccessStartTime, new { @class = "form-control-custom", @id = "gatestarttime" })
+                            </td>
+                            <td id="gbclo" style="visibility:hidden">
+                                @Html.TextBoxFor(m => m.Access.AccessEndTime, new { @class = "form-control-custom", @id = "gateendtime" })
+                            </td>
+                            <td id="gbbut" style="visibility:hidden">
+                                <input class="btn-info" type="button" value="Add Gate Access" onclick="AddGateAccess()" id="addgatebut" />
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <table class="table-condensed" style="display: none;" id="gates">
+                    <thead>
+                        <tr>
+                            <th>
+                                Gate
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(m => m.Access.AccessStartTime)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(m => m.Access.AccessEndTime)
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div style="width: 50%; float: right;">
+                <table class="table-condensed">
+                    <thead>
+                        <tr>
+                            <th style="width: 35%">
+                                Request Doors Access
+                            </th>
+                            <th id="dhope" style="visibility:hidden">
+                                @Html.DisplayNameFor(m => m.Access.AccessStartTime)
+                            </th>
+                            <th id="dhclo" style="visibility:hidden">
+                                @Html.DisplayNameFor(m => m.Access.AccessEndTime)
+                            </th>
+                            <th id="dhbut" style="visibility:hidden">
+
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                @Html.DropDownListFor(m => m.AccessMethodId, Model.AccessMethods.Where(a => a.Group.Name == "Door"), "Select a Door", new { @class = "form-control", @id = "doorselect" })
+                            </td>
+                            <td id="dbope" style="visibility:hidden">
+                                @Html.TextBoxFor(m => m.Access.AccessStartTime, new { @class = "form-control-custom", @id = "doorstarttime" })
+                            </td>
+                            <td id="dbclo" style="visibility:hidden">
+                                @Html.TextBoxFor(m => m.Access.AccessEndTime, new { @class = "form-control-custom", @id = "doorendtime" })
+                            </td>
+                            <td id="dbbut" style="visibility:hidden">
+                                <input class="btn-info" type="button" value="Add Door Access" onclick="AddDoorAccess()" id="adddoorbut" />
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <table class="table-condensed" style="display: none;" id="doors">
+                    <thead>
+                        <tr>
+                            <th>
+                                Doors
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(m => m.Access.AccessStartTime)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(m => m.Access.AccessEndTime)
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div style="display: flow-root; border: thin solid black; background-color: lightgrey; text-align: center; padding-bottom: 20px; padding-top: 5px; width: 98%;">
+            NOTE FOR FUNCTIONS: <b>VEHICLES ENTERING USE WILTON DRIVE GATE</b>
+        </div>
+        <div class="form-group" style="text-align: center; padding-right: 20px; padding-top: 20px">
+            @Html.LabelFor(m => m.Request.GroupAccessCode, new { @style = "font-size: 15px;" })
+            @Html.CheckBoxFor(m => m.Request.GroupAccessCode, new { @class = "form-check" })
+        </div>
+    </div>
+    <div class="form-inline" style="border: thin solid black; padding-left: 10px; margin-top: 5px;">
+        <div class="form-group" style="padding-top: 5px; margin-right: 20px;">
+            @Html.LabelFor(m => m.Request.VehicleParking, new { @style = "font-size: 18px;" })
+            @Html.CheckBoxFor(m => m.Request.VehicleParking, new { @class = "form-checkbox", @id = "parkingcheck", @style = "margin-left: 10px" })
+        </div>
+        <div class="form-group form-inline" style="padding: 10px; visibility:hidden" id="parkingdiv">
+            @Html.LabelFor(m => m.Request.ParkingDetails)
+            @Html.TextBoxFor(m => m.Request.ParkingDetails, new { @class = "form-control" })
+        </div>
+    </div>
+    <div style="border: thin solid black; padding-left: 10px; margin-top: 5px;">
+        <h4><b>@Html.LabelFor(m => m.Request.Areas)</b></h4>
+        <div class="form-group" style="align-content: center; margin-left: 50px;">
+            <div>
+                @Html.TextBoxFor(m => m.RoomId, new { @class = "form-control", @id = "roomselect", @placeholder = "Enter a room..." })
+            </div>
+            <div>
+                Note: Rooms will still need to be booked through <a href="https://kes.roombookingsystem.co.uk/" target="_blank" rel="noreferrer noopener">RoomBookingSystem</a>
+            </div>
+        </div>
+        <div class="form-group" style="text-align: center; display: none;" id="roomlayouts">
+            <b>Choose a Room Setup</b>
+            <br />
+            <label>
+                <input type="checkbox" name="layouts" onclick="OneLayout(this)" value="0" />
+                <img src="~/Images/Setup1.jpg" />
+            </label>
+            <label>
+                <input type="checkbox" name="layouts" onclick="OneLayout(this)" value="1" />
+                <img src="~/Images/Setup2.jpg" />
+            </label>
+            <label>
+                <input type="checkbox" name="layouts" onclick="OneLayout(this)" value="2" />
+                <img src="~/Images/Setup3.jpg" />
+            </label>
+            <label>
+                <input type="checkbox" name="layouts" onclick="OneLayout(this)" value="3" />
+                <img src="~/Images/Setup4.jpg" />
+            </label>
+            <label>
+                <input type="checkbox" name="layouts" onclick="OneLayout(this)" value="4" />
+                <img src="~/Images/Setup5.jpg" />
+            </label>
+            <label>
+                <input type="checkbox" name="layouts" onclick="OneLayout(this)" value="5" />
+                <img src="~/Images/Setup6.jpg" />
+            </label>
+            <label>
+                <input type="checkbox" name="layouts" onclick="OneLayout(this)" value="6" />
+                <img src="~/Images/Setup7.jpg" />
+            </label>
+            <label>
+                <input type="checkbox" name="layouts" onclick="OneLayout(this)" value="7" />
+                <img src="~/Images/Setup8.jpg" />
+            </label>
+            <label>
+                <input type="checkbox" name="layouts" onclick="OneLayout(this)" value="8" />
+                <img src="~/Images/Setup9.jpg" />
+            </label>
+            <label>
+                <input type="checkbox" name="layouts" onclick="OneLayout(this)" value="9" />
+                <img src="~/Images/Setup10.jpg" />
+            </label>
+            <label style="padding-left: 5px; font-size: medium;">
+                <input type="checkbox" name="layouts" onclick="OneLayout(this)" value="10" />
+                NONE
+            </label>
+            <label style="padding-left: 5px; font-size: medium;">
+                <input type="checkbox" name="layouts" onclick="OneLayout(this)" value="11" />
+                DRAW
+            </label>
+            <div style="display: none; text-align: center;" id="canvasdiv">
+                <div>
+                    <br />
+                    <input type="button" class="btn-info" onclick="ClearCanvas()" value="Clear" />
+                    <input type="button" class="btn-info" onclick="AddText()" value="Add Text" />
+                </div>
+                <div style="text-align: center; display: none;" id="addtextnotediv">
+                    Click on the canvas to add the text to that location.
+                </div>
+                <br />
+                <canvas id="canvasdraw" style="border: solid;"></canvas>
+            </div>
+            <div class="form-group" style="text-align: center;">
+                <br />
+                <input class="btn-info" type="button" value="Add Room" onclick="AddRoom()" id="addroombut" />
+            </div>
+        </div>
+        <div class="form-group table-responsive" style="display: none;" id="roomsdiv">
+            <table class="table-condensed" id="rooms">
+                <thead>
+                    <tr>
+                        <th>
+                            Room
+                        </th>
+                        <th>
+                            Setup
+                        </th>
+                        <th>
+                            Notes ie No of Tables or Chairs
+                        </th>
+                        <th>
+
+                        </th>
+                        <th style="display:none;">
+
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div style="border: thin solid black; padding-left: 10px; padding-right: 10px; margin-top: 5px;">
+        <div class="form-group">
+            <h4><b>@Html.Label("File Upload")</b></h4>
+            <input type="file" name="FileUpload" id="fileUpload" />
+        </div>
+    </div>
+    <div style="border: thin solid black; padding-left: 10px; padding-right: 10px; margin-top: 5px;">
+        <div class="form-group">
+            <h4><b>@(Html.LabelFor(m => m.Request.SpecialEquipment)) e.g. Stage, Bar, Noticeboards, Additional Tables</b></h4>
+            @Html.TextAreaFor(m => m.Request.SpecialEquipment, new { @class = "form-control", @style = "max-width: 100%;", @placeholder = "Enter any Special Equipment required here..." })
+        </div>
+    </div>
+    <div style="border: thin solid black; padding-left: 10px; padding-right: 10px; margin-top: 5px;">
+        <div class="form-group">
+            <h4><b>@Html.LabelFor(m => m.Request.Comments)</b></h4>
+            @Html.TextAreaFor(m => m.Request.Comments, new { @class = "form-control", @style = "max-width: 100%;", @placeholder = "Enter any additional comments here..." })
+        </div>
+    </div>
+    <div class="table-responsive" style="border: thin solid black; padding-left: 10px; margin-top: 5px; padding-bottom: 10px;">
+        <h4><b>Notes:</b></h4>
+        <div>
+            <div class="col-md-2" style="text-align: center;">
+                1.
+            </div>
+            <div class="col-md-10">
+                Members of staff responsible for organising any such School activities should book the room directly using the RoomBookingSystem.
+                <br />
+                <a href="https://kes.roombookingsystem.co.uk/" target="_blank" rel="noreferrer noopener">Click here to access RoomBookingSystem</a>
+            </div>
+        </div>
+        <div>
+            <div class="col-md-2" style="text-align: center;">
+                2.
+            </div>
+            <div class="col-md-10">
+                The use of the School premises by outside organisations, including Edwardians' Association, should always be referred to the Bursar in advance - as should <b>any</b> activities requiring the use of the buildings on Saturdays or Sundays, or during the evenings in School holiday periods.
+            </div>
+        </div>
+        <div>
+            <div class="col-md-2" style="text-align: center;">
+                3.
+            </div>
+            <div class="col-md-10">
+                All entries should be made as early as possible <b>(no later than before lunch on Friday of the preceding week)</b>. Requirements arising after this will not normally be covered by caretakers, unless special arrangements are made.
+                <br />
+                <br />
+            </div>
+        </div>
+        <div style="text-align: center; font-size: medium;">
+            This form will be submitted to the facilities department for review, you will be emailed with their confirmation.
+        </div>
+    </div>
+    <div class="form-group" style="margin-top: 10px; text-align: center;">
+        <button type="submit" class="btn-primary" style="font-size: large;">Submit</button>
+    </div>
+}
+
+@section scripts
+{
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+
+    <script>
+        $(document).ready(function () {
+            var location = '@(ViewBag.Location)';
+            if (location != 'Empty') {
+                $("#roomselect").val(location);
+                document.getElementById("roomlayouts").style.display = "block";
+            }
+        });
+        $(function () {
+            flatpickr("#startdate", {
+                enableTime: true,
+                dateFormat: 'd/m/Y H:i',
+                "locale": {
+                    "firstDayOfWeek": 1
+                },
+                onChange: function (dateStr, dateObj) {
+                    if (!isNaN(new Date(dateStr)) && new Date(dateStr) != 'Invalid Date'){
+                        enddate.set("minDate", dateObj);
+                    }
+                }
+            });
+            var enddate = flatpickr("#enddate", {
+                enableTime: true,
+                dateFormat: 'd/m/Y H:i',
+                "locale": {
+                    "firstDayOfWeek": 1
+                }
+            });
+            flatpickr("#organisingdate", {
+                enableTime: true,
+                dateFormat: 'd/m/Y H:i',
+                "locale": {
+                    "firstDayOfWeek": 1
+                }
+            });
+            flatpickr("#gatestarttime", {
+                enableTime: true,
+                noCalendar: true,
+                dateFormat: 'H:i'
+            });
+            flatpickr("#gateendtime", {
+                enableTime: true,
+                noCalendar: true,
+                dateFormat: 'H:i'
+            });
+            flatpickr("#doorstarttime", {
+                enableTime: true,
+                noCalendar: true,
+                dateFormat: 'H:i'
+            });
+            flatpickr("#doorendtime", {
+                enableTime: true,
+                noCalendar: true,
+                dateFormat: 'H:i'
+            });
+        });
+        $('#fileUpload').change(function () {
+            var file = $(this).val();
+            var extension = file.substr(file.lastIndexOf('.') + 1);
+            var allowedExtensions = ['pdf', 'xls', 'xlsx', 'txt', 'doc', 'docx', 'csv', 'png', 'jpg', 'jpeg', 'tiff', 'bmp', 'gif', 'eps', 'raw', 'svg', 'htm', 'html', 'ppt', 'pptx'];
+            if (!allowedExtensions.includes(extension)) {
+                $(this).val('');
+                var error = 'The form does not accept ' + extension + ' file types.'
+                swal(error, 'Please upload another file.', 'info');
+            }
+        });
+        function AddDate() {
+            var tblrows = $("#dates").find("tbody").find("tr").length + 1;
+            var startdate = $("#startdate").val();
+            var enddate = $("#enddate").val();
+            var pattern = /(\d{2})\/(\d{2})\/(\d{4})\ (\d{2})\:(\d{2})/;
+            var start = new Date(startdate.replace(pattern, '$3-$2-$1' + 'T' + '$4' + ':' + '$5' + ':00'));
+            var end = new Date(enddate.replace(pattern, '$3-$2-$1' + 'T' + '$4' + ':' + '$5' + ':00'));
+            if (startdate.length > 1 && enddate.length > 1 && end - start >= 0) {
+                $("#dates").find("tbody").append(
+                    '<tr id="daterow' + tblrows + '"><td>' + tblrows + "</td><td>" + startdate + "</td><td>" + enddate + '</td><td><a onclick="DeleteDateRow(' + tblrows + ');return false" href="javascript:void(0);" name="swal">Delete</a></td></tr>'
+                );
+            }
+            else if (end - start < 0 && startdate.length > 1 && enddate.length > 1) {
+                swal('The end date must be after the start date.', '', 'info');
+            }
+            else {
+                swal('Please enter a start date & end date.', '', 'info');
+            }
+        }
+        function AddMultipleDates() {
+            document.getElementById("multipledatesdiv").style.display = "inline";
+            document.getElementById("addmultidatebut").style.visibility = "hidden";
+        }
+        function AddDates() {
+            var startdatec = $("#startdate").val();
+            var enddatec = $("#enddate").val();
+            if (startdatec.length < 1 | enddatec.length < 1) {
+                swal('Please enter a start date & end date.', '', 'info');
+            }
+            else {
+                var pattern = /(\d{2})\/(\d{2})\/(\d{4})\ (\d{2})\:(\d{2})/;
+                var start = new Date(startdatec.replace(pattern, '$3-$2-$1' + 'T' + '$4' + ':' + '$5' + ':00'));
+                var end = new Date(enddatec.replace(pattern, '$3-$2-$1' + 'T' + '$4' + ':' + '$5' + ':00'));
+                if (startdatec.length > 1 && enddatec.length > 1 && end - start >= 0) {
+                    var selectitem = $("#daterecurrence").val();
+                    var startdate = $("#startdate").val().split(' ')[0];
+                    var startdatereal = new Date(startdate.split('/')[2], startdate.split('/')[1] - 1, startdate.split('/')[0])
+                    var starttime = $("#startdate").val().split(' ')[1];
+                    var starttimems = (starttime.split(':')[0] * 3600 * 1000) + (starttime.split(':')[1] * 60 * 1000);
+                    var enddate = $("#enddate").val().split(' ')[0];
+                    var enddatereal = new Date(enddate.split('/')[2], enddate.split('/')[1] - 1, enddate.split('/')[0])
+                    var endtime = $("#enddate").val().split(' ')[1];
+                    var endtimems = (endtime.split(':')[0] * 3600 * 1000) + (endtime.split(':')[1] * 60 * 1000);
+                    var occurrences = $("#dateoccurrences").val();
+                    var rowstartdate = new Date(startdatereal.getTime() + starttimems);
+                    var rowenddate = new Date(startdatereal.getTime() + endtimems);
+                    var timezoneOffset = rowstartdate.getTimezoneOffset();
+                    for (let i = 1; i <= occurrences; i++) {
+                        if (rowenddate <= new Date(enddatereal.getTime() + endtimems)) {
+                            var tblrows = $("#dates").find("tbody").find("tr").length + 1;
+                            $("#dates").find("tbody").append(
+                                '<tr id="daterow' + tblrows + '"><td>' + tblrows + "</td><td>" + moment(rowstartdate).format("DD/MM/YYYY HH:mm") + "</td><td>" + moment(rowenddate).format("DD/MM/YYYY HH:mm") + '</td><td><a onclick="DeleteDateRow(' + tblrows + ');return false" href="javascript:void(0);" name="swal">Delete</a></td></tr>'
+                            );
+                            if (selectitem == "Daily") {
+                                rowstartdate = new Date(rowstartdate.getTime() + (24 * 60 * 60 * 1000));
+                                rowenddate = new Date(rowenddate.getTime() + (24 * 60 * 60 * 1000));
+                                if (timezoneOffset < rowstartdate.getTimezoneOffset()) {
+                                    rowstartdate = new Date(rowstartdate.getTime() + (60 * 60 * 1000));
+                                    rowenddate = new Date(rowenddate.getTime() + (60 * 60 * 1000));
+                                } else if (timezoneOffset > rowstartdate.getTimezoneOffset()) {
+                                    rowstartdate = new Date(rowstartdate.getTime() - (60 * 60 * 1000));
+                                    rowenddate = new Date(rowenddate.getTime() - (60 * 60 * 1000));
+                                }
+                            }
+                            if (selectitem == "Weekly") {
+                                rowstartdate = new Date(rowstartdate.getTime() + (7 * 24 * 60 * 60 * 1000));
+                                rowenddate = new Date(rowenddate.getTime() + (7 * 24 * 60 * 60 * 1000));
+                                if (timezoneOffset < rowstartdate.getTimezoneOffset()) {
+                                    rowstartdate = new Date(rowstartdate.getTime() + (60 * 60 * 1000));
+                                    rowenddate = new Date(rowenddate.getTime() + (60 * 60 * 1000));
+                                } else if (timezoneOffset > rowstartdate.getTimezoneOffset()) {
+                                    rowstartdate = new Date(rowstartdate.getTime() - (60 * 60 * 1000));
+                                    rowenddate = new Date(rowenddate.getTime() - (60 * 60 * 1000));
+                                }
+                            }
+                            if (selectitem == "Fortnightly") {
+                                rowstartdate = new Date(rowstartdate.getTime() + (14 * 24 * 60 * 60 * 1000));
+                                rowenddate = new Date(rowenddate.getTime() + (14 * 24 * 60 * 60 * 1000));
+                                if (timezoneOffset < rowstartdate.getTimezoneOffset()) {
+                                    rowstartdate = new Date(rowstartdate.getTime() + (60 * 60 * 1000));
+                                    rowenddate = new Date(rowenddate.getTime() + (60 * 60 * 1000));
+                                } else if (timezoneOffset > rowstartdate.getTimezoneOffset()) {
+                                    rowstartdate = new Date(rowstartdate.getTime() - (60 * 60 * 1000));
+                                    rowenddate = new Date(rowenddate.getTime() - (60 * 60 * 1000));
+                                }
+                            }
+                            if (selectitem == "Monthly") {
+                                rowstartdate = new Date(rowstartdate.setMonth(rowstartdate.getMonth() + 1));
+                                rowenddate = new Date(rowenddate.setMonth(rowenddate.getMonth() + 1));
+                            }
+                            timezoneOffset = rowstartdate.getTimezoneOffset();
+                        }
+                    }
+                }
+                else if (end - start < 0 && startdatec.length > 1 && enddatec.length > 1) {
+                    swal('The end date must be after the start date.', '', 'info');
+                }
+                else {
+                    swal('Please enter a start date & end date.', '', 'info');
+                }
+            }
+        }
+        function DeleteDateRow(e) {
+            document.getElementById("daterow" + e).remove();
+        }
+        $("#gateselect").change(function () {
+            if ($(this).val().length > 0) {
+                document.getElementById("ghope").style.visibility = "visible";
+                document.getElementById("ghclo").style.visibility = "visible";
+                document.getElementById("ghbut").style.visibility = "visible";
+                document.getElementById("gbope").style.visibility = "visible";
+                document.getElementById("gbclo").style.visibility = "visible";
+                document.getElementById("gbbut").style.visibility = "visible";
+            } else {
+                document.getElementById("ghope").style.visibility = "hidden";
+                document.getElementById("ghclo").style.visibility = "hidden";
+                document.getElementById("ghbut").style.visibility = "hidden";
+                document.getElementById("gbope").style.visibility = "hidden";
+                document.getElementById("gbclo").style.visibility = "hidden";
+                document.getElementById("gbbut").style.visibility = "hidden";
+            }
+        });
+        $("#doorselect").change(function () {
+            if ($(this).val().length > 0) {
+                document.getElementById("dhope").style.visibility = "visible";
+                document.getElementById("dhclo").style.visibility = "visible";
+                document.getElementById("dhbut").style.visibility = "visible";
+                document.getElementById("dbope").style.visibility = "visible";
+                document.getElementById("dbclo").style.visibility = "visible";
+                document.getElementById("dbbut").style.visibility = "visible";
+            } else {
+                document.getElementById("dhope").style.visibility = "hidden";
+                document.getElementById("dhclo").style.visibility = "hidden";
+                document.getElementById("dhbut").style.visibility = "hidden";
+                document.getElementById("dbope").style.visibility = "hidden";
+                document.getElementById("dbclo").style.visibility = "hidden";
+                document.getElementById("dbbut").style.visibility = "hidden";
+            }
+        });
+        $("#roomselect").on('input', function () {
+            if ($(this).val().length > 0) {
+                document.getElementById("roomlayouts").style.display = "block";
+            } else {
+                document.getElementById("roomlayouts").style.display = "none";
+            }
+        });
+        function AddGateAccess() {
+            if ($("#gateselect").val().length > 0 && $("#gatestarttime").val().length > 0 && $("#gateendtime").val().length > 0) {
+                var rawItems = '@Html.Raw(Json.Encode(Model.AccessMethods))';
+                var items = JSON.parse(rawItems);
+                var item = items.find(x => x.Value.toString() === $("#gateselect").val().toString());
+                var gatestarttime = $("#gatestarttime").val();
+                var gateendtime = $("#gateendtime").val();
+                if (document.getElementById("gates").style.display == "none") {
+                    document.getElementById("gates").style.display = "block"
+                }
+                var tblrows = $("#gates").find("tbody").find("tr").length + 1;
+                $("#gates").find("tbody").append(
+                    '<tr id="gateitemrow' + tblrows + '"><td>' + item.Text + "</td><td>" + gatestarttime + "</td><td>" + gateendtime + '</td><td><a onclick="DeleteGateRow(' + tblrows + ');return false" href="javascript:void(0);" name="swal">Delete</a></td></tr>'
+                );
+                $("#gateselect").val(null);
+                $("#gatestarttime").val("");
+                $("#gateendtime").val("");
+                document.getElementById("ghope").style.visibility = "hidden";
+                document.getElementById("ghclo").style.visibility = "hidden";
+                document.getElementById("ghbut").style.visibility = "hidden";
+                document.getElementById("gbope").style.visibility = "hidden";
+                document.getElementById("gbclo").style.visibility = "hidden";
+                document.getElementById("gbbut").style.visibility = "hidden";
+            }
+            else {
+                var error = ''
+                if (!$("#gateselect").val()) {
+                    error += 'Please select a gate.\n';
+                }
+                if (!$("#gatestarttime").val()) {
+                    error += 'Please select a gate open time.\n';
+                }
+                if (!$("#gateendtime").val()) {
+                    error += 'Please select a gate close time.\n';
+                }
+                swal(error, '', 'info');
+            }
+        }
+        function DeleteGateRow(e) {
+            document.getElementById("gateitemrow" + e).remove();
+            if ($("#gates tr").length == 1) {
+                document.getElementById("gates").style.display = "none"
+            }
+        }
+        function AddDoorAccess() {
+            if ($("#doorselect").val().length > 0 && $("#doorstarttime").val().length > 0 && $("#doorendtime").val().length > 0) {
+                var rawItems = '@Html.Raw(Json.Encode(Model.AccessMethods))';
+                var items = JSON.parse(rawItems);
+                var item = items.find(x => x.Value.toString() === $("#doorselect").val().toString());
+                var doorstarttime = $("#doorstarttime").val();
+                var doorendtime = $("#doorendtime").val();
+                if (document.getElementById("doors").style.display == "none") {
+                    document.getElementById("doors").style.display = "block"
+                }
+                var tblrows = $("#doors").find("tbody").find("tr").length + 1;
+                $("#doors").find("tbody").append(
+                    '<tr id="dooritemrow' + tblrows + '"><td>' + item.Text + "</td><td>" + doorstarttime + "</td><td>" + doorendtime + '</td><td><a onclick="DeleteDoorRow(' + tblrows + ');return false" href="javascript:void(0);" name="swal">Delete</a></td></tr>'
+                );
+                $("#doorselect").val(null);
+                $("#doorstarttime").val("");
+                $("#doorendtime").val("");
+                document.getElementById("dhope").style.visibility = "hidden";
+                document.getElementById("dhclo").style.visibility = "hidden";
+                document.getElementById("dhbut").style.visibility = "hidden";
+                document.getElementById("dbope").style.visibility = "hidden";
+                document.getElementById("dbclo").style.visibility = "hidden";
+                document.getElementById("dbbut").style.visibility = "hidden";
+            }
+            else {
+                var error = ''
+                if (!$("#doorselect").val()) {
+                    error += 'Please select a door.\n';
+                }
+                if (!$("#doorstarttime").val()) {
+                    error += 'Please select a door open time.\n';
+                }
+                if (!$("#doorendtime").val()) {
+                    error += 'Please select a door close time.\n';
+                }
+                swal(error, '', 'info');
+            }
+        }
+        function DeleteDoorRow(e) {
+            document.getElementById("dooritemrow" + e).remove();
+            if ($("#doors tr").length == 1) {
+                document.getElementById("doors").style.display = "none"
+            }
+        }
+        function AddRoom() {
+            if ($("#roomselect").val().length > 0) {
+                var setup = "";
+                var checkboxes = document.getElementsByName('layouts');
+                var image = "";
+                var tblrows = $("#rooms").find("tbody").find("tr").length + 1;
+                checkboxes.forEach((item) => {
+                    if (item.checked == true) {
+                        var checkval = parseInt(item.value);
+                        if (checkval == 10) {
+                            setup = setup + "None";
+                        } else if (checkval == 11) {
+                            var canvas = document.getElementById("canvasdraw");
+                            var sourceImage = document.getElementById("canvasdraw").toDataURL('image/png');
+                            canvas.width = 390;
+                            canvas.height = 245;
+                            var context = canvas.getContext('2d');
+                            var destinationImage = new Image;
+                            destinationImage.onload = function () {
+                                context.drawImage(destinationImage, 0, 0, 390, 245);
+                                image = document.getElementById("canvasdraw").toDataURL("image/png");
+                                image = image.replace('data:image/png;base64,', '');
+                                $("#roomitemrow" + tblrows).find("td:eq(4)").text(image);
+                            };
+                            destinationImage.src = sourceImage;
+                            setup = 'Drawing';
+                            context.clearRect(0, 0, context.canvas.width, context.canvas.height);
+                            document.getElementById('canvasdiv').style.display = 'none';
+                        } else {
+                            setup = "Setup " + (checkval + 1).toString();
+                        }
+                    }
+                });
+                if (setup == "") {
+                    setup = setup + "None";
+                }
+                if (document.getElementById("roomsdiv").style.display == "none") {
+                    document.getElementById("roomsdiv").style.display = "block"
+                }
+                $("#rooms").find("tbody").append(
+                    '<tr id="roomitemrow' + tblrows + '"><td>' + $("#roomselect").val().toString() + "</td><td>" + setup + '</td><td><input class="form-control" type="text"></td><td><a onclick="DeleteRoomRow(' + tblrows + ');return false" href="javascript:void(0);" name="swal">Delete</a></td><td style="display:none;">' + image + '</td></tr>'
+                );
+                $("#roomselect").val('');
+                checkboxes.forEach((item) => {
+                    item.checked = false;
+                });
+                document.getElementById("roomlayouts").style.display = "none";
+            }
+        }
+        function ClearCanvas() {
+            var context = document.getElementById("canvasdraw").getContext('2d');
+            context.clearRect(0, 0, context.canvas.width, context.canvas.height);
+        }
+        function AddText() {
+            document.getElementById('addtextnotediv').style.display = 'block';
+            var canvas = document.getElementById('canvasdraw');
+            var context = canvas.getContext('2d');
+            context.font = '20px Roboto';
+            canvas.onpointerdown = LocateText;
+            var isDrawing;
+            function LocateText(e) {
+                canvas.onpointerdown = startDrawing;
+                canvas.onpointerup = stopDrawing;
+                canvas.onpointermove = draw;
+                var x = e.pageX - canvas.offsetLeft;
+                var y = e.pageY - canvas.offsetTop;
+                swal({
+                    title: "Enter the text",
+                    type: "input",
+                    showCancelButton: true,
+                    closeOnConfirm: true,
+                    animation: "slide-from-top",
+                    inputPlaceholder: "Enter the text"
+                    },
+                    function (inputValue) {
+                        document.getElementById('addtextnotediv').style.display = 'none';
+                        if (inputValue === null) {
+                            return;
+                        }
+
+                        if (inputValue === "") {
+                            swal.showInputError("You need to write something!");
+                            return;
+                        }
+
+                        context.fillText(inputValue, x, y);
+                });
+            }
+            function startDrawing(e) {
+                isDrawing = true;
+                context.beginPath();
+                context.moveTo(e.pageX - canvas.offsetLeft, e.pageY - canvas.offsetTop);
+            }
+
+            function draw(e) {
+                if (isDrawing == true) {
+                    var x = e.pageX - canvas.offsetLeft;
+                    var y = e.pageY - canvas.offsetTop;
+
+                    context.lineTo(x, y);
+                    context.stroke();
+                }
+            }
+
+            function stopDrawing() {
+                isDrawing = false;
+            }
+        }
+        function DeleteRoomRow(e) {
+            document.getElementById("roomitemrow" + e).remove();
+            if ($("#rooms tr").length == 1) {
+                document.getElementById("roomsdiv").style.display = "none"
+            }
+        }
+        $("#parkingcheck").change(function () {
+            if (this.checked) {
+                document.getElementById("parkingdiv").style.visibility = "visible";
+            }
+            else {
+                document.getElementById("parkingdiv").style.visibility = "hidden";
+            }
+        });
+        function OneLayout(checkbox) {
+            var checkboxes = document.getElementsByName('layouts')
+            checkboxes.forEach((item) => {
+                if (item !== checkbox) item.checked = false
+            })
+            if ($(checkbox).val() == 11 && checkbox.checked) {
+                document.getElementById('canvasdiv').style.display = 'block';
+                var canvas = document.getElementById('canvasdraw');
+                canvas.style.touchAction = "none";
+                var context = canvas.getContext('2d');
+                canvas.width = 780;
+                canvas.height = 490;
+                context.strokeStyle = "#913d88";
+                context.lineWidth = 2;
+
+                canvas.onpointerdown = startDrawing;
+                canvas.onpointerup = stopDrawing;
+                canvas.onpointermove = draw;
+                var isDrawing;
+
+                function startDrawing(e) {
+                    isDrawing = true;
+                    context.beginPath();
+                    context.moveTo(e.pageX - canvas.offsetLeft, e.pageY - canvas.offsetTop);
+                }
+
+                function draw(e) {
+                    if (isDrawing == true) {
+                        var x = e.pageX - canvas.offsetLeft;
+                        var y = e.pageY - canvas.offsetTop;
+
+                        context.lineTo(x, y);
+                        context.stroke();
+                    }
+                }
+
+                function stopDrawing() {
+                    isDrawing = false;
+                }
+            } else {
+                document.getElementById('canvasdiv').style.display = 'none';
+            }
+        }
+        function SubmitRequest(scope) {
+            var errors = '';
+            var reference = $('#event').val();
+            if (!reference) {
+                errors += 'Please enter the name of the function.\n'
+            }
+            var daterows = $("#dates").find("tbody").find("tr").length;
+            if (daterows == 0) {
+                errors += 'Please add dates.\n';
+            }
+            var roomrows = $("#rooms").find("tbody").find("tr").length;
+            if (roomrows == 0) {
+                errors += 'Please select a room.\n';
+            }
+            if (reference.length > 0 && daterows > 0 && roomrows > 0) {
+                var tablegates = $("#gates");
+                var tabledoors = $("#doors");
+                var tablerooms = $("#rooms");
+                var items = "";
+                var roomitems = "";
+                tablegates.find("tbody").find("tr").each(function () {
+                    items = items + '{"AccessMethod": "' + $(this).find("td:eq(0)").text().trim() + '", "AccessStartTime": "' + $(this).find("td:eq(1)").text().trim() + '", "AccessEndTime": "' + $(this).find("td:eq(2)").text().trim() + '"},'
+                });
+                tabledoors.find("tbody").find("tr").each(function () {
+                    items = items + '{"AccessMethod": "' + $(this).find("td:eq(0)").text().trim() + '", "AccessStartTime": "' + $(this).find("td:eq(1)").text().trim() + '", "AccessEndTime": "' + $(this).find("td:eq(2)").text().trim() + '"},'
+                });
+                tablerooms.find("tbody").find("tr").each(function () {
+                    roomitems = roomitems + '{"Location": "' + $(this).find("td:eq(0)").text().trim() + '", "Layout": "' + $(this).find("td:eq(1)").text().trim() + '", "Notes": "' + $(this).find("td:eq(2) input[type='text']").val().trim() + '", "Draw": "' + $(this).find("td:eq(4)").text().trim() + '"},'
+                });
+                if (items != "" && items != '{"AccessMethod":"", "AccessStartTime": "", "AccessEndTime": ""},') {
+                    items = "[" + items.substring(0, items.length - 1) + "]";
+                }
+                else {
+                    items = "[]";
+                }
+                if (roomitems != "" && roomitems != '{"Location":"", "Layout": "", "Notes": "", "Draw": ""},') {
+                    roomitems = "[" + roomitems.substring(0, roomitems.length - 1) + "]";
+                }
+                else {
+                    roomitems = "[]";
+                }
+                $("#requestform").append(
+                    '<div class="form-group"><input name="AccessMethodItems" type="hidden" id="accessmethodstext"></div>'
+                );
+                $("#requestform").append(
+                    '<div class="form-group"><input name="RoomItems" type="hidden" id="roomitemstext"></div>'
+                );
+                var datetable = $("#dates");
+                var dates = "";
+                datetable.find("tbody").find("tr").each(function () {
+                    dates = dates + '{"Event": "' + $(this).find("td:eq(0)").text().trim() + '", "Start": "' + $(this).find("td:eq(1)").text().trim() + '", "End": "' + $(this).find("td:eq(2)").text().trim() + '"},'
+                });
+                if (dates != "" && dates != '{"Event":"", "Start": "", "End": ""},') {
+                    dates = "[" + dates.substring(0, dates.length - 1) + "]";
+                }
+                else {
+                    dates = "[]";
+                }
+                $("#requestform").append(
+                    '<div class="form-group"><input name="RequestDates" type="hidden" id="requestdatestext"></div>'
+                );
+                $("#requestdatestext").val(dates);
+                $("#accessmethodstext").val(items);
+                $("#roomitemstext").val(roomitems);
+                return true;
+            }
+            else {
+                swal(errors.trim(), '', 'info');
+                return false;
+            }
+        }
+        function SaveDraft(scope) {
+            var ref = $('#event').val();
+            if (ref != null && ref.length > 1) {
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftReference" type="hidden" id="draftreference"></div>'
+                );
+                $("#draftreference").val(ref);
+                var datetable = $("#dates");
+                var dates = "";
+                datetable.find("tbody").find("tr").each(function () {
+                    dates = dates + '{"Event": "' + $(this).find("td:eq(0)").text().trim() + '", "Start": "' + $(this).find("td:eq(1)").text().trim() + '", "End": "' + $(this).find("td:eq(2)").text().trim() + '"},'
+                });
+                if (dates != "" && dates != '{"Event":"", "Start": "", "End": ""},') {
+                    dates = "[" + dates.substring(0, dates.length - 1) + "]";
+                }
+                else {
+                    dates = "[]";
+                }
+                $("#draftform").append(
+                    '<div class="form-group"><input name="RequestDates" type="hidden" id="requestdatestext"></div>'
+                );
+                $("#requestdatestext").val(dates);
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftAttendees" type="hidden" id="draftattendees"></div>'
+                );
+                $("#draftattendees").val($('#Request_Attendees').val());
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftPeople" type="hidden" id="draftpeople"></div>'
+                );
+                $("#draftpeople").val($('#Request_NoOfOrganisers').val());
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftSetUp" type="hidden" id="draftsetup"></div>'
+                );
+                $("#draftsetup").val($('#organisingdate').val());
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftStaff" type="hidden" id="draftstaff"></div>'
+                );
+                $("#draftstaff").val(document.getElementById('Request_StaffRequired').checked);
+                var tablegates = $("#gates");
+                var tabledoors = $("#doors");
+                var tablerooms = $("#rooms");
+                var items = "";
+                var roomitems = "";
+                tablegates.find("tbody").find("tr").each(function () {
+                    items = items + '{"AccessMethod": "' + $(this).find("td:eq(0)").text().trim() + '", "AccessStartTime": "' + $(this).find("td:eq(1)").text().trim() + '", "AccessEndTime": "' + $(this).find("td:eq(2)").text().trim() + '"},'
+                });
+                tabledoors.find("tbody").find("tr").each(function () {
+                    items = items + '{"AccessMethod": "' + $(this).find("td:eq(0)").text().trim() + '", "AccessStartTime": "' + $(this).find("td:eq(1)").text().trim() + '", "AccessEndTime": "' + $(this).find("td:eq(2)").text().trim() + '"},'
+                });
+                tablerooms.find("tbody").find("tr").each(function () {
+                    roomitems = roomitems + '{"Location": "' + $(this).find("td:eq(0)").text().trim() + '", "Layout": "' + $(this).find("td:eq(1)").text().trim() + '", "Notes": "' + $(this).find("td:eq(2) input[type='text']").val().trim() + '", "Draw": "' + $(this).find("td:eq(4)").text().trim() + '"},'
+                });
+                if (items != "" && items != '{"AccessMethod":"", "AccessStartTime": "", "AccessEndTime": ""},') {
+                    items = "[" + items.substring(0, items.length - 1) + "]";
+                }
+                else {
+                    items = "[]";
+                }
+                if (roomitems != "" && roomitems != '{"Location":"", "Layout": "", "Notes": "", "Draw": ""},') {
+                    roomitems = "[" + roomitems.substring(0, roomitems.length - 1) + "]";
+                }
+                else {
+                    roomitems = "[]";
+                }
+                $("#draftform").append(
+                    '<div class="form-group"><input name="AccessMethodItems" type="hidden" id="accessmethodstext"></div>'
+                );
+                $("#draftform").append(
+                    '<div class="form-group"><input name="RoomItems" type="hidden" id="roomitemstext"></div>'
+                );
+                $("#accessmethodstext").val(items);
+                $("#roomitemstext").val(roomitems);
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftAccess" type="hidden" id="draftaccess"></div>'
+                );
+                $("#draftaccess").val(document.getElementById('Request_GroupAccessCode').checked);
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftVehicle" type="hidden" id="draftvehicle"></div>'
+                );
+                $("#draftvehicle").val(document.getElementById('parkingcheck').checked);
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftParking" type="hidden" id="draftparking"></div>'
+                );
+                $("#draftparking").val($('#Request_ParkingDetails').val());
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftSpecial" type="hidden" id="draftspecial"></div>'
+                );
+                $("#draftspecial").val($('#Request_SpecialEquipment').val());
+                $("#draftform").append(
+                    '<div class="form-group"><input name="DraftNotes" type="hidden" id="draftnotes"></div>'
+                );
+                $("#draftnotes").val($('#Request_Comments').val());
+                var clone = $('#fileUpload').clone();
+                $("#draftform").append(
+                    clone
+                );
+                return true;
+            } else {
+                swal('Please enter a reference.', '', 'info');
+                return false;
+            }
+        }
+    </script>
+}

@@ -1,0 +1,17 @@
+﻿
+@{
+    ViewBag.Title = "Stationery Reports";
+}
+
+<h2>Stationery Reports</h2>
+
+<div>
+    <br />
+    @Html.ActionLink("Orders", "Orders", "Stationery", null, new { @class = "btn btn-primary stretched-link", @style = "border-color: white;" })
+    <br />
+    <br />
+    @Html.ActionLink("Purchase Orders", "PurchaseOrders", "Stationery", null, new { @class = "btn btn-primary stretched-link", @style = "border-color: white;" })
+    <br />
+    <br />
+    @Html.ActionLink("FBO Purchase Order", "FBOPurchaseOrder", "Stationery", null, new { @class = "btn btn-primary stretched-link", @style = "border-color: white;" })
+</div>

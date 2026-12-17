@@ -1,0 +1,53 @@
+﻿@model IEnumerable<KESForms.Models.ServiceUserRole>
+@{
+    ViewBag.Title = "Roles";
+}
+
+<h2>Roles</h2>
+
+@Html.ActionLink("Create New", "Create")
+<br />
+<br />
+<table class="table table-condensed" id="roles">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(r => r.Role)
+            </th>
+            <th>
+                @Html.DisplayNameFor(r => r.InUse)
+            </th>
+            <th>
+
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var role in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(r => role.Role)
+                </td>
+                <td>
+                    @Html.CheckBoxFor(r => role.InUse, new { @disabled = "disabled" })
+                </td>
+                <td>
+                    @Html.ActionLink("Edit", "Edit", new { id = role.Id }) | @Html.ActionLink("Delete", "Delete", new { id = role.Id })
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section scripts
+{
+    <script>
+        $(document).ready(function () {
+            $("#roles").DataTable({
+                stateSave: true,
+                "order": [[0, "asc"]]
+            })
+        })
+    </script>
+}

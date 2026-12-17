@@ -1,0 +1,140 @@
+﻿@model KESForms.ViewModels.RequestAuditViewModel
+@{
+    ViewBag.Title = "Request Audit";
+}
+
+<h2>Request Audit</h2>
+
+<div class="row">
+    <div class="col-md-2">
+        @Html.LabelFor(m => m.Request.Event)
+    </div>
+    <div>
+        @Html.DisplayFor(m => m.Request.Event)
+    </div>
+</div>
+<div class="row table-responsive">
+    <div>
+        <table class="table-condensed table-bordered">
+            <thead>
+                <tr>
+                    <th>
+                        @Html.DisplayNameFor(m => m.RequestDates.First().Event)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(m => m.RequestDates.First().EventStartDateTime)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(m => m.RequestDates.First().EventEndDateTime)
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var date in Model.RequestDates)
+                {
+                    <tr id="daterow@(date.Event)">
+                        <td>
+                            @Html.DisplayFor(m => date.Event)
+                        </td>
+                        <td>
+                            @string.Format("{0:dd/MM/yyyy HH:mm}", date.EventStartDateTime)
+                        </td>
+                        <td>
+                            @string.Format("{0:dd/MM/yyyy HH:mm}", date.EventEndDateTime)
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-2">
+        @Html.LabelFor(m => m.Request.EventLocation)
+    </div>
+    <div>
+        @Html.DisplayFor(m => m.Request.EventLocation)
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-2">
+        @Html.LabelFor(m => m.Request.Notes)
+    </div>
+    <div>
+        @Html.DisplayFor(m => m.Request.Notes)
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-2">
+        @Html.LabelFor(m => m.Request.Budget)
+    </div>
+    @if (Model.Request.Budget.Department != null)
+    {
+        <div>
+            @Model.Request.Budget.Nominal.Description - @Model.Request.Budget.Department.Description
+        </div>
+    }
+    else
+    {
+        <div>
+            @Model.Request.Budget.Nominal.Description
+        </div>
+    }
+</div>
+<div class="row">
+    <div class="col-md-2">
+        @Html.LabelFor(m => m.Request.Budget.BudgetHolder)
+    </div>
+    <div>
+        @Html.DisplayFor(m => m.Request.Budget.BudgetHolder.Initials)
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-2">
+        @Html.LabelFor(m => m.Request.Approval)
+    </div>
+    <div>
+        @Html.DisplayFor(m => m.Request.Approval.Level)
+    </div>
+</div>
+<br />
+<div>
+    @Html.LabelFor(m => m.RequestAudits)
+    <table class="table-condensed table-bordered" id="audits">
+        <thead>
+            <tr>
+                <th>
+                    @Html.LabelFor(m => m.RequestAudits.First().DateTime)
+                </th>
+                <th>
+                    @Html.LabelFor(m => m.RequestAudits.First().Action)
+                </th>
+                <th>
+                    @Html.LabelFor(m => m.RequestAudits.First().Description)
+                </th>
+                <th>
+                    @Html.LabelFor(m => m.RequestAudits.First().User)
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var audit in Model.RequestAudits)
+            {
+                <tr>
+                    <td>
+                        @(audit.DateTime.ToString("dd/MM/yyyy HH:mm tt"))
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => audit.Action)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => audit.Description)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => audit.User.Initials)
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,164 @@
+﻿@model KESForms.ViewModels.Facilities.EditFacilitiesRequestViewModel
+@{
+    ViewBag.Title = "Delete Facilities Request";
+}
+
+<h2>Delete Facilities Request</h2>
+<br />
+@using (Html.BeginForm("Delete", "Facilities", FormMethod.Post, Model))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Request.Id)
+    <div class="form-group row-no-gutters">
+        <div class="col-md-2">
+            @Html.LabelFor(m => m.Request.Event)
+        </div>
+        @Html.DisplayFor(m => m.Request.Event)
+    </div>
+    <div class="form-group row-no-gutters">
+        <div>
+            <table class="table table-condensed" id="dates">
+                <thead>
+                    <tr>
+                        <th>
+                            @Html.DisplayNameFor(m => m.RequestDates.First().Event)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(m => m.RequestDates.First().EventStartDateTime)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(m => m.RequestDates.First().EventEndDateTime)
+                        </th>
+                        <th>
+
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var date in Model.RequestDates)
+                    {
+                        <tr id="daterow@(date.Event)">
+                            <td>
+                                @Html.DisplayFor(m => date.Event)
+                            </td>
+                            <td>
+                                @string.Format("{0:dd/MM/yyyy HH:mm}", date.EventStartDateTime)
+                            </td>
+                            <td>
+                                @string.Format("{0:dd/MM/yyyy HH:mm}", date.EventEndDateTime)
+                            </td>
+                            <td>
+                                <a id="deletelink@(date.Event)" onclick="DeleteDateRow(@(date.Event));return false" href="javascript:void(0);" style="visibility: hidden;" name="swal">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="form-group row-no-gutters">
+        <div style="width: 100%;">
+            @Html.Label("Acess Required")
+        </div>
+        <div class="col-md-4">
+            <table class="table-condensed" id="gates">
+                <thead>
+                    <tr>
+                        <th>
+                            Gates
+                        </th>
+                        <th>
+                            Time Open
+                        </th>
+                        <th>
+                            Time Close
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+        <div>
+            <table class="table-condensed" id="doors">
+                <thead>
+                    <tr>
+                        <th>
+                            Doors
+                        </th>
+                        <th>
+                            Time Open
+                        </th>
+                        <th>
+                            Time Close
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="form-group">
+        <div style="width: 100%;">
+            @Html.Label("Areas To Be Used")
+        </div>
+        <div>
+            <table class="table-condensed" id="rooms">
+                <thead>
+                    <tr>
+                        <th>
+                            Room
+                        </th>
+                        <th>
+                            Setup
+                        </th>
+                        <th>
+                            Notes
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="form-group" style="margin-top: 10px; text-align: center;">
+        <button type="submit" class="btn-danger" style="font-size: large;">Delete</button>
+    </div>
+}
+
+@section scripts
+{
+    
+    <script>
+        $(document).ready(function () {
+            var rawAccessItems = '@(Model.AccessItems)'
+            var regEx = new RegExp('&quot;', "g");
+            rawAccessItems = rawAccessItems.replace(regEx, '"');
+            var accessItems = JSON.parse(rawAccessItems);
+            $(accessItems).each(function () {
+                var item = $(this);
+                if (item[0].AccessMethodType.toString() == "Gate") {
+                    $("#gates").find("tbody").append(
+                        '<tr><td>' + item[0].AccessMethod + "</td><td>" + item[0].TimeOpen + "</td><td>" + item[0].TimeClose + '</td></tr>'
+                    );
+                }
+                if (item[0].AccessMethodType == "Door") {
+                    $("#doors").find("tbody").append(
+                        '<tr><td>' + item[0].AccessMethod + "</td><td>" + item[0].TimeOpen + "</td><td>" + item[0].TimeClose + '</td></tr>'
+                    );
+                }
+            });
+            var rawRoomItems = '@(Model.RoomItems)'
+            rawRoomItems = rawRoomItems.replace(regEx, '"');
+            var roomItems = JSON.parse(rawRoomItems);
+            $(roomItems).each(function () {
+                var item = $(this);
+                $("#rooms").find("tbody").append(
+                    '<tr><td>' + item[0].Room + '</td><td>' + item[0].Setup + '</td><td>' + item[0].Notes + '</td></tr>'
+                );
+            });
+        });
+    </script>
+}

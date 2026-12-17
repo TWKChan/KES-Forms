@@ -1,0 +1,51 @@
+﻿@model KESForms.Models.Nominal
+@{
+    ViewBag.Title = "Delete Nominal";
+}
+
+<h2>Delete</h2>
+
+@using (Html.BeginForm("Delete", "Nominal", Model, FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal">
+        <h3>Nominal</h3>
+        <hr />
+
+        @Html.HiddenFor(n => n.Id)
+
+        <div class="form-group col-md-10">
+            <div style="width: 30%;">
+                @Html.LabelFor(n => n.Code)
+                @Html.DisplayFor(n => n.Code, new { @style = "float: right;" })
+            </div>
+        </div>
+
+        <div class="form-group col-md-10">
+            <div style="width: 30%;">
+                @Html.LabelFor(n => n.Description)
+                @Html.DisplayFor(n => n.Description, new { @style = "float: right;" })
+            </div>
+        </div>
+
+        <div class="form-group col-md-10">
+            <div style="width: 30%;">
+                @Html.LabelFor(n => n.InUse)
+                @Html.CheckBoxFor(n => n.InUse, new { @style = "float: right;", @disabled = "disabled" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-10 col-md-offset-0">
+                <input type="submit" value="Confirm Delete" class="btn btn-default" />
+            </div>
+        </div>
+
+    </div>
+}
+
+<div>
+    <br />
+    @Html.ActionLink("Back to Nominals", "Index", "Nominal")
+</div>

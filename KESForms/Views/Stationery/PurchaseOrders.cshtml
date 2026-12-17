@@ -1,0 +1,212 @@
+﻿@model KESForms.ViewModels.Stationery.StationeryPurchaseOrderItemsViewModel
+@{
+    ViewBag.Title = "Purchase Orders";
+}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/buttons/2.2.2/css/buttons.dataTables.css" />
+<h2>Create Purchase Order</h2>
+
+@using (Html.BeginForm("PurchaseOrders", "Stationery"))
+{
+    <div class="form-group form-inline">
+        @Html.LabelFor(m => m.StartDateTime)
+        @Html.TextBoxFor(m => m.StartDateTime, new { @class = "form-control-custom", @style = "display: inline-block; max-width: 15%;", @id = "startdate" })
+        @Html.LabelFor(m => m.EndDateTime)
+        @Html.TextBoxFor(m => m.EndDateTime, new { @class = "form-control-custom", @style = "display: inline-block; max-width: 15%;", @id = "enddate" })
+        <input type="submit" value="Filter" class="btn btn-primary" style="width: 15%;" />
+    </div>
+}
+<br />
+<div class="table-responsive" style="width: 100%;">
+    <table class="table" id="orders">
+        <thead>
+            <tr>
+                <th>
+                    @Html.DisplayNameFor(m => m.Items.First().Item)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(m => m.Items.First().OrderQuanity)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(m => m.Items.First().PackQuantity)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(m => m.Items.First().Item.PackSize)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(m => m.Items.First().Item.Cost)
+                </th>
+                <th>
+                    Total Cost
+                </th>
+                <th>
+                    @Html.DisplayNameFor(m => m.Items.First().Supplier)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(m => m.Items.First().Departments)
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(m => item.Item.Item)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => item.OrderQuanity)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => item.PackQuantity)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => item.Item.PackSize)
+                    </td>
+                    <td>
+                        @string.Format("{0:C}", item.Item.Cost)
+                    </td>
+                    <td>
+                        @string.Format("{0:C}", item.Item.Cost * item.PackQuantity)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => item.Supplier.Name)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => item.Departments)
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th>
+                    @Html.DisplayNameFor(m => m.Items.First().Item)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(m => m.Items.First().OrderQuanity)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(m => m.Items.First().PackQuantity)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(m => m.Items.First().Item.PackSize)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(m => m.Items.First().Item.Cost)
+                </th>
+                <th>
+                    Total Cost
+                </th>
+                <th>
+                    @Html.DisplayNameFor(m => m.Items.First().Supplier)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(m => m.Items.First().Departments)
+                </th>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+@section scripts
+{
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/2.5.0/jszip.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.2/js/dataTables.buttons.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.2/js/buttons.html5.js"></script>
+    
+    <script>
+        $(document).ready(function () {
+
+            var table = $("#orders").DataTable({
+                stateSave: true,
+                dom: '<"row"<"#search.col-md-11"f><"#button"B>><"row"<"col-md-12"tr>><"row"<"#info.col-md-5"i><"#page.col-md-4"p><"#length"l>>',
+                buttons: [{
+                    extend: 'excel',
+                    title: '',
+                    filename: function () {
+                        var currentdate = new Date();
+                        var datetime = currentdate.getDate() + "_"
+                            + (currentdate.getMonth() + 1) + "_"
+                            + currentdate.getFullYear() + " "
+                            + currentdate.getHours() + "_"
+                            + currentdate.getMinutes();
+                        return "Purchase Order " + datetime;
+                    },
+                    exportOptions: {
+                        columns: [0, 2, 3, 4, 5, 6, 7]
+                    },
+                    customize: function (xlsx) {
+                        var sheet = xlsx.xl.worksheets['sheet1.xml'];
+                        $('col', sheet).each(function () {
+                            $(this).attr('width', 25);
+                        });
+                    }
+                }],
+                initComplete: function () {
+                    this.api().columns().every(function () {
+                        var column = this;
+                        var placeHolder = $(column.footer()).val();
+                        var select = $('<select><option value=""></option></select>')
+                            .appendTo($(column.footer()).empty())
+                            .on('change', function () {
+                                var val = $.fn.dataTable.util.escapeRegex(
+                                    $(this).val()
+                                );
+
+                                column
+                                    .search(val ? '^' + val + '$' : '', true, false)
+                                    .draw();
+                            });
+
+                        column.data().unique().sort().each(function (d, j) {
+                            select.append('<option value="' + d + '">' + d + '</option>')
+                        });
+                    });
+                }
+            });
+
+            $("#search").find("label").css("display", "block");
+            $("#button").css("float", "right");
+            $("#button").find("button").removeClass("dt-button");
+            $("#button").find("button").removeClass("buttons-excel");
+            $("#button").find("button").removeClass("buttons-html5");
+            $("#button").find("button").addClass("btnc btnc-excel");
+            $("#info").css("padding-left", "20px")
+            $("#page").find("ul").css("margin-top", "0px");
+            $("#length").css("text-align", "right");
+            $("#length").find("label").css({ "display": "flex", "float": "right" });
+            $("#length").find("select").css({ "margin-left": "5px", "margin-right": "5px", "width": "45%" });
+
+        });
+        $(function () {
+            flatpickr("#startdate", {
+                enableTime: true,
+                dateFormat: 'd/m/Y H:i',
+                "locale": {
+                    "firstDayOfWeek": 1
+                },
+                onChange: function (dateStr, dateObj) {
+                    if (!isNaN(new Date(dateStr)) && new Date(dateStr) != 'Invalid Date') {
+                        enddate.set("minDate", dateObj);
+                    }
+                }
+            });
+            var enddate = flatpickr("#enddate", {
+                enableTime: true,
+                dateFormat: 'd/m/Y H:i',
+                "locale": {
+                    "firstDayOfWeek": 1
+                }
+            });
+        });
+        function FormatUKDate(dateStr) {
+            var dateTime = dateStr.split(" ");
+            var date = dateTime[0].split("/");
+            var time = dateTime[1].split(":");
+            var ukDateTime = new Date(date[2], date[1] - 1, date[0], time[0], time[1]);
+            return moment(ukDateTime).format("DD_MM_yyyy").toString();
+        }
+    </script>
+}

@@ -1,0 +1,53 @@
+﻿@model IEnumerable<KESForms.Models.Catering.Approval>
+@{
+    ViewBag.Title = "Approval Levels";
+}
+
+<h2>Approval Levels</h2>
+
+@Html.ActionLink("Create New", "Create")
+<br />
+<br />
+<table class="table table-condensed" id="approvals">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(m => m.Level)
+            </th>
+            <th>
+
+            </th>
+            <th>
+
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var approval in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(m => approval.Level)
+                </td>
+                <td>
+                    @Html.ActionLink("Edit", "Edit", new { id = approval.Id }) | @Html.ActionLink("Delete", "Delete", new { id = approval.Id })
+                </td>
+                <td>
+                    @Html.DisplayFor(m => approval.Id)
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section scripts
+{
+    <script>
+        $(document).ready(function () {
+            $("#approvals").DataTable({
+                stateSave: true,
+                "order": [[2, "asc"]]
+            })
+        })
+    </script>
+}

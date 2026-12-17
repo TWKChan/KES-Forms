@@ -1,0 +1,25 @@
+﻿@model KESForms.ViewModels.NewAccessMethodViewModel
+@{
+    ViewBag.Title = "Create Access Method";
+}
+
+<h2>Create Access Method</h2>
+
+@using (Html.BeginForm("Create", "AccessMethod", Model, FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    <div class="form-group">
+        @Html.LabelFor(m => m.AccessMethod.Method)
+        @Html.TextBoxFor(m => m.AccessMethod.Method, new { @class = "form-control" })
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.AccessMethod.AccessMethodType)
+        @Html.DropDownListFor(m => m.AccessMethodTypeId, Model.AccessMethodTypes, "Select an Access Method Type", new { @class = "form-control" })
+    </div>
+    <br />
+    <button type="submit" class="btn-primary">Submit</button>
+}
+
+<div>
+    @Html.ActionLink("Back to Types", "Index", "AccessMethod")
+</div>

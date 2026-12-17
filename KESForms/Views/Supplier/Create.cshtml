@@ -1,0 +1,26 @@
+﻿@model KESForms.Models.Supplier
+@{
+    ViewBag.Title = "Create Supplier";
+}
+
+<h2>Create Supplier</h2>
+
+@using (Html.BeginForm("Create", "Supplier", Model, FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    <div class="form-group">
+        @Html.LabelFor(m => m.Name)
+        @Html.TextBoxFor(m => m.Name, new { @class = "form-control" })
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.Active)
+        @Html.CheckBoxFor(m => m.Active)
+    </div>
+    <br />
+    <button type="submit" class="btn-primary">Submit</button>
+}
+
+<div>
+    <br />
+    @Html.ActionLink("Back to Suppliers", "Index", "Supplier")
+</div>

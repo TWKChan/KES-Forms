@@ -1,0 +1,200 @@
+﻿@model KESForms.ViewModels.Facilities.FacilitiesAttachmentViewModel
+@{
+    ViewBag.Title = "RequestAttachment";
+}
+
+<h2>Facilities Requirements for Public Function</h2>
+
+<div class="form-group" style="border: thin solid black;">
+    <div style="text-align: center;">
+        <h4>
+            @Html.LabelFor(m => m.Request.Event)
+            @Html.DisplayFor(m => m.Request.Event)
+        </h4>
+    </div>
+    <div>
+        <table class="table table-condensed" id="dates">
+            <thead>
+                <tr>
+                    <th>
+                        @Html.DisplayNameFor(m => m.RequestDates.First().Event)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(m => m.RequestDates.First().EventStartDateTime)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(m => m.RequestDates.First().EventEndDateTime)
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var date in Model.RequestDates)
+                {
+                    <tr id="daterow@(date.Event)">
+                        <td>
+                            @Html.DisplayFor(m => date.Event)
+                        </td>
+                        <td>
+                            @string.Format("{0:dd/MM/yyyy HH:mm}", date.EventStartDateTime)
+                        </td>
+                        <td>
+                            @string.Format("{0:dd/MM/yyyy HH:mm}", date.EventEndDateTime)
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div style="text-align: center;">
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.Request.Attendees)
+            @Html.DisplayFor(m => m.Request.Attendees)
+        </div>
+        <div>
+            @Html.LabelFor(m => m.Request.SubmittedBy)
+            @Html.DisplayFor(m => m.Request.SubmittedBy.Initials)
+        </div>
+    </div>
+</div>
+<div class="form-group" style="border: thin solid black; padding: 5px;">
+    <div style="text-align: left;">
+        <h4><b>Time Required for Your Own Set Up of the Area?</b></h4>
+    </div>
+    <div style="text-align: center;">
+        <div class="col-md-4">
+            @Html.LabelFor(m => m.Request.NoOfOrganisers)
+            @Html.DisplayFor(m => m.Request.NoOfOrganisers)
+        </div>
+        <div class="col-md-4">
+            @Html.LabelFor(m => m.Request.OrganisingDateTime)
+            @String.Format("{0:dd/MM/yyyy HH:mm}", Model.Request.OrganisingDateTime)
+        </div>
+        <div class="col-md-4">
+            @Html.LabelFor(m => m.Request.StaffRequired)
+            @Model.Request.StaffRequired.ToString()
+        </div>
+    </div>
+</div>
+<div class="form-group" style="border: thin solid black; padding: 5px;">
+    <div style="text-align: left;">
+        <h4><b>Access Required for the Event</b></h4>
+    </div>
+    <div class="table-responsive" style="text-align: center;">
+        <table class="table table-bordered" style="text-align: center;">
+            <thead>
+                <tr>
+                    <th>
+                        @Html.DisplayNameFor(m => m.EventAccessMethods.First().AccessMethod.AccessMethodType.Type)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(m => m.EventAccessMethods.First().AccessMethod.Method)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(m => m.EventAccessMethods.First().AccessStartTime)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(m => m.EventAccessMethods.First().AccessEndTime)
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var method in Model.EventAccessMethods)
+                {
+                    <tr>
+                        <td>
+                            @Html.DisplayFor(m => method.AccessMethod.AccessMethodType.Type)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(m => method.AccessMethod.Method)
+                        </td>
+                        <td>
+                            @(method.AccessStartTime.ToString("hh\\:mm"))
+                        </td>
+                        <td>
+                            @(method.AccessEndTime.ToString("hh\\:mm"))
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <div style="text-align: center;">
+            @Html.LabelFor(m => m.Request.GroupAccessCode)
+            @(Model.Request.GroupAccessCode.ToString())
+        </div>
+    </div>
+</div>
+<div class="form-group" style="border: thin solid black; padding: 5px;">
+    <div>
+        <div class="col-md-2" style="padding: 0px">
+            <h4 style="margin: 0px"><b>@Html.DisplayNameFor(m => m.Request.VehicleParking)</b></h4>
+        </div>
+        <div class="col-md-2">
+            @(Model.Request.VehicleParking.ToString())
+        </div>
+        <div>
+            @Html.LabelFor(m => m.Request.ParkingDetails)
+            @Html.DisplayFor(m => m.Request.ParkingDetails)
+        </div>
+    </div>
+</div>
+<div class="form-group" style="border: thin solid black; padding: 5px;">
+    <div style="text-align: left;">
+        <h4><b>@Html.DisplayNameFor(m => m.Request.SpecialEquipment)</b></h4>
+    </div>
+    <div>
+        @Html.DisplayTextFor(m => m.Request.SpecialEquipment)
+    </div>
+</div>
+<div class="form-group" style="border: thin solid black; padding: 5px;">
+    <div style="text-align: left;">
+        <h4><b>@Html.DisplayNameFor(m => m.Request.Comments)</b></h4>
+    </div>
+    <div>
+        @Html.DisplayTextFor(m => m.Request.Comments)
+    </div>
+</div>
+<div class="form-group" style="border: thin solid black; padding: 5px;">
+    <div style="text-align: left;">
+        <h4><b>Areas to be Used</b></h4>
+    </div>
+    <div class="table-responsive" style="text-align: center;">
+        <table class="table table-bordered" style="text-align: center;">
+            <thead>
+                <tr>
+                    <th>
+                        @Html.DisplayNameFor(m => m.EventLocations.First().Location)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(m => m.EventLocations.First().Layout)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(m => m.EventLocations.First().Notes)
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var loc in Model.EventLocations)
+                {
+                    <tr>
+                        <td>
+                            @Html.DisplayFor(m => loc.Location)
+                        </td>
+                        <td>
+                            @if (loc.Layout == "None")
+                            {
+                                @(loc.Layout)
+                            }
+                            else
+                            {
+                                <img src="~/Images/@(loc.Layout.Replace(" ", "")).jpg" />
+                            }
+                        </td>
+                        <td>
+                            @Html.DisplayFor(m => loc.Notes)
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

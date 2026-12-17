@@ -1,0 +1,44 @@
+﻿@model KESForms.Models.ServiceUserRole
+@{
+    ViewBag.Title = "Edit Role";
+}
+
+<h2>Edit</h2>
+
+@using (Html.BeginForm("Edit", "Roles", Model, FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal">
+        <h3>Role</h3>
+        <hr />
+
+        @Html.HiddenFor(r => r.Id)
+
+        <div class="form-group col-md-10">
+            <div style="width: 30%;">
+                @Html.LabelFor(r => r.Role)
+                @Html.TextBoxFor(r => r.Role, new { @style = "float: right;", @class = "form-control" })
+            </div>
+        </div>
+
+        <div class="form-group col-md-10">
+            <div style="width: 30%;">
+                @Html.LabelFor(r => r.InUse)
+                @Html.CheckBoxFor(r => r.InUse, new { @style = "float: right;" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-10 col-md-offset-0">
+                <button type="submit" class="btn btn-default">Save</button>
+            </div>
+        </div>
+
+    </div>
+}
+
+<div>
+    <br />
+    @Html.ActionLink("Back to Roles", "Index", "Roles")
+</div>

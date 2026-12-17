@@ -1,0 +1,289 @@
+﻿@model KESForms.ViewModels.Catering.CateringOrdersFinanceViewModel
+@{
+    ViewBag.Title = "Finance Report";
+}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/buttons/2.2.2/css/buttons.dataTables.css" />
+<h2>Finance Report</h2>
+
+@using (Html.BeginForm("OrdersFinance", "Catering"))
+{
+    <div class="form-group form-inline">
+        @Html.LabelFor(m => m.StartDateTime)
+        @Html.TextBoxFor(m => m.StartDateTime, new { @class = "form-control-custom", @style = "display: inline-block; max-width: 15%;", @id = "startdate" })
+        @Html.LabelFor(m => m.EndDateTime)
+        @Html.TextBoxFor(m => m.EndDateTime, new { @class = "form-control-custom", @style = "display: inline-block; max-width: 15%;", @id = "enddate" })
+        <input type="submit" value="Filter" class="btn btn-primary" style="width: 15%;" />
+    </div>
+}
+<br />
+<div class="table-responsive" style="width: 100%;">
+    <table class="table table-condensed" id="orders">
+        <thead>
+            <tr>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().Request.Event)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().Request.SubmissionDateTime)
+                </th>
+                <th>
+                    Event Date Time
+                </th>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().Request.Budget.Nominal)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().Request.Budget.Department)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().Request.Budget.Nominal)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().Request.Budget.Department)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().Request.SubmittedBy)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().Request.Budget.BudgetHolder)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().Request.Approval)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().ItemsCost)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().LabourCost)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().TotalCost)
+                </th>
+                <th>
+
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var request in Model.Requests)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(r => request.Request.Event)
+                    </td>
+                    <td data-order="@(request.Request.SubmissionDateTime.Ticks)">
+                        @string.Format("{0:dd/MM/yyyy}", request.Request.SubmissionDateTime)
+                    </td>
+                    <td data-order="@(request.EventDate.Ticks)">
+                        @string.Format("{0:dd/MM/yyyy}", request.EventDate)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(r => request.Request.Budget.Nominal.Code)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(r => request.Request.Budget.Department.Code)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(r => request.Request.Budget.Nominal.Description)
+                    </td>
+                    <td>
+                        @(request.Request.Budget.Nominal.Description == "GP Trips" ? Html.DisplayFor(r => request.Request.BudgetNotes) : Html.DisplayFor(r => request.Request.Budget.Department.Description))
+                    </td>
+                    <td>
+                        @Html.DisplayFor(r => request.Request.SubmittedBy.Initials)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(r => request.Request.Budget.BudgetHolder.Initials)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(r => request.Request.Approval.Level)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(r => request.ItemsCost)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(r => request.LabourCost)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(r => request.TotalCost)
+                    </td>
+                    <td>
+                        @(Html.ActionLink("View", "Edit", new { id = request.Request.Id }))
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().Request.Event)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().Request.SubmissionDateTime)
+                </th>
+                <th>
+                    Event Date Time
+                </th>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().Request.Budget.Nominal)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().Request.Budget.Department)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().Request.EventLocation)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().Request.LabourRequired)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().Request.SubmittedBy)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().Request.Budget.BudgetHolder)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().Request.Approval)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().ItemsCost)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().LabourCost)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(r => r.Requests.First().TotalCost)
+                </th>
+                <th>
+
+                </th>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+@section scripts
+{
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/2.5.0/jszip.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.2/js/dataTables.buttons.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.2/js/buttons.html5.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            var table = $("#orders").DataTable({
+                stateSave: true,
+                "order": [[2, "asc"], [0, "asc"]],
+                dom: '<"row"<"#search.col-md-11"f><"#button"B>><"row"<"col-md-12"tr>><"row"<"#info.col-md-5"i><"#page.col-md-4"p><"#length"l>>',
+                buttons: [{
+                    extend: 'excel', title: 'Catering Orders ' + FormatUKDate($("#startdate").val()) + ' to ' + FormatUKDate($("#enddate").val()),
+                    exportOptions: {
+                        columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+                    },
+                    customize: function (xlsx) {
+                        var sheet = xlsx.xl.worksheets['sheet1.xml'];
+                        $('col', sheet).each(function () {
+                            $(this).attr('width', 25);
+                        });
+                    }
+                }],
+                initComplete: function () {
+                    this.api().columns().every(function () {
+                        var column = this;
+                        var col = column.index();
+                        if (col != 13) {
+                            var select = $('<select id="colfilt_' + col + '"><option value=""></option></select>')
+                                .appendTo($(column.footer()).empty())
+                                .on('change', function () {
+                                    var val = $.fn.dataTable.util.escapeRegex(
+                                        $(this).val()
+                                    );
+
+                                    column
+                                        .search(val ? '^' + val + '$' : '', true, false)
+                                        .draw();
+                                });
+
+                            column.data().unique().sort().each(function (d, j) {
+                                select.append('<option value="' + d + '">' + d + '</option>')
+                            });
+                        }
+                    });
+                }
+            });
+
+            var state = table.state.loaded();
+            if (state) {
+                table.columns().eq(0).each(function (colIdx) {
+                    var colSearch = state.columns[colIdx].search;
+                    if (colSearch.search) {
+                        $("#colfilt_" + colIdx).val(colSearch.search.replace('^', '').replace('$', ''));
+                        if (!$("#colfilt_" + colIdx).val()) {
+                            table.columns().search('').draw();
+                        }
+                    }
+                });
+                table.draw();
+            }
+
+            $("#search").find("label").css("display", "block");
+            $("#button").css("float", "right");
+            $("#button").find("button").removeClass("dt-button");
+            $("#button").find("button").removeClass("buttons-excel");
+            $("#button").find("button").removeClass("buttons-html5");
+            $("#button").find("button").addClass("btnc btnc-excel");
+            $("#info").css("padding-left", "20px")
+            $("#page").find("ul").css("margin-top", "0px");
+            $("#length").css("text-align", "right");
+            $("#length").find("label").css({ "display": "flex", "float": "right" });
+            $("#length").find("select").css({ "margin-left": "5px", "margin-right": "5px", "width": "45%" });
+
+        });
+        $(function () {
+            var start = '@(Model.StartDateTime.ToString("dd/MM/yyyy HH:mm:ss tt"))'
+            var end = '@(Model.EndDateTime.ToString("dd/MM/yyyy HH:mm:ss tt"))'
+            var startdate = flatpickr("#startdate", {
+                enableTime: true,
+                dateFormat: 'd/m/Y H:i',
+                "locale": {
+                    "firstDayOfWeek": 1
+                },
+                onChange: function (dateStr, dateObj) {
+                    if (!isNaN(new Date(dateStr)) && new Date(dateStr) != 'Invalid Date') {
+                        enddate.set("minDate", dateObj);
+                    }
+                }
+            });
+            var enddate = flatpickr("#enddate", {
+                enableTime: true,
+                dateFormat: 'd/m/Y H:i',
+                "locale": {
+                    "firstDayOfWeek": 1
+                }
+            });
+            startdate.setDate(start);
+            enddate.setDate(end);
+        });
+        function FormatUKDate(dateStr) {
+            if (dateStr != null | dateStr.length > 1) {
+                var dateTime = dateStr.split(" ");
+                var date = dateTime[0].split("/");
+                var time = dateTime[1].split(":");
+                var ukDateTime = new Date(date[2], date[1] - 1, date[0], time[0], time[1]);
+                return moment(ukDateTime).format("DD_MM_yyyy").toString();
+            } else {
+                return '';
+            }
+        }
+        document.body.addEventListener('submit', function(event) {
+            var startDate = $("#startdate").val();
+            var endDate = $("#enddate").val();
+            if (startDate == null | endDate == null | startDate.length < 2 | endDate.length < 2) {
+                swal('Please end a start date and end date.', '', 'info');
+                event.preventDefault();
+            }
+        });
+    </script>
+}

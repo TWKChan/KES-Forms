@@ -1,0 +1,23 @@
+﻿@model KESForms.Models.Supplier
+@{
+    ViewBag.Title = "Delete Supplier";
+}
+
+<h2>Delete Supplier</h2>
+<br />
+@using (Html.BeginForm("Delete", "Supplier", Model, FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Id)
+    <div class="form-group">
+        @Html.LabelFor(m => m.Name)
+        @Html.DisplayFor(m => m.Name, new { @class = "form-control" })
+    </div>
+    <br />
+    <button type="submit" class="btn-danger">Delete</button>
+}
+
+<div>
+    <br />
+    @Html.ActionLink("Back to Suppliers", "Index", "Supplier")
+</div>

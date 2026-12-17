@@ -1,0 +1,18 @@
+﻿@model bool
+@{
+    ViewBag.Title = "Catering Reports";
+}
+
+<h2>Catering Reports</h2>
+
+<div>
+    <br />
+    @Html.ActionLink("Orders", "Orders", "Catering", null, new { @class = "btn btn-primary stretched-link", @style = "border-color: white;" })
+</div>
+@if (Model)
+{
+    <div>
+        <br />
+        @Html.ActionLink("Finance Report", "OrdersFinance", "Catering", null, new { @class = "btn btn-primary stretched-link", @style = "border-color: white;" })
+    </div>
+}

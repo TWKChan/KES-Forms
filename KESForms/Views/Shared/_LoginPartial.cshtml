@@ -1,0 +1,81 @@
+﻿@using Microsoft.AspNet.Identity
+@{
+    string name;
+    int userId = 0;
+    if (Request.IsAuthenticated)
+    {
+        var username = User.Identity.GetUserName();
+        var _context = new KESForms.Models.ApplicationDbContext();
+        var user = _context.ServiceUsers.SingleOrDefault(u => u.Email == username);
+        if (user != null)
+        {
+            name = user.FirstName;
+            userId = user.Id;
+        }
+        else
+        {
+            name = username;
+        }
+    }
+    else
+    {
+        name = "";
+    }
+}
+@if (Request.IsAuthenticated)
+{
+    <ul class="nav navbar-nav">
+        <li>@Html.ActionLink("Home", "Index", "Home")</li>
+        <li class="dropdown">
+            <a name="dropdown" href="@Url.Content("~/Home/Catering")" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Catering Requests</a>
+            <ul class="dropdown-menu">
+                <li>@Html.ActionLink("Catering Home", "Catering", "Home")</li>
+                <li>@Html.ActionLink("New Catering Request", "Create", "Catering")</li>
+                <li>@Html.ActionLink("All Catering Requests", "Index", "Catering")</li>
+            </ul>
+        </li>
+        <li class="dropdown">
+            <a name="dropdown" href="@Url.Content("~/Home/Facilities")" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Facilities Requests</a>
+            <ul class="dropdown-menu">
+                <li>@Html.ActionLink("Facilities Home", "Facilities", "Home")</li>
+                <li>@Html.ActionLink("New Facilities Request", "Create", "Facilities")</li>
+                <li>@Html.ActionLink("All Facilities Requests", "Index", "Facilities")</li>
+            </ul>
+        </li>
+        @*<li class="dropdown">
+            <a name="dropdown" href="@Url.Content("~/Home/Stationery")" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Stationery Requests</a>
+            <ul class="dropdown-menu">
+                <li>@Html.ActionLink("Stationery Home", "Stationery", "Home")</li>
+                <li>@Html.ActionLink("New Stationery Request", "Create", "Stationery")</li>
+                <li>@Html.ActionLink("All Stationery Requests", "Index", "Stationery")</li>
+            </ul>
+        </li> *@
+    </ul>
+    using (Html.BeginForm("LogOff", "Account", FormMethod.Post, new { id = "logoutForm", @class = "navbar-right" }))
+    {
+        @Html.AntiForgeryToken()
+
+<ul class="nav navbar-nav navbar-right">
+    @if (name != User.Identity.GetUserName())
+    {
+        <li>
+            @Html.ActionLink("Hello " + name + "!", "Edit", "User", routeValues: new { userid = userId, url = (HttpContext.Current.Request.Url.Scheme + "://" + HttpContext.Current.Request.Url.Authority).Replace(":81", "") }, htmlAttributes: new { title = "Manage" })
+        </li>
+    }
+    else
+    {
+        <li>
+            @Html.ActionLink("Hello " + name + "!", "Creater", "User", routeValues: new { email = User.Identity.GetUserName(), url = (HttpContext.Current.Request.Url.Scheme + "://" + HttpContext.Current.Request.Url.Authority).Replace(":81", "") }, htmlAttributes: new { title = "Manage" })
+        </li>
+    }
+    <li><a href="javascript:document.getElementById('logoutForm').submit()">Log off</a></li>
+</ul>
+    }
+}
+else
+{
+    <ul class="nav navbar-nav navbar-right">
+        <li>@Html.ActionLink("Register", "Register", "Account", routeValues: null, htmlAttributes: new { id = "registerLink" })</li>
+        <li>@Html.ActionLink("Log in", "Login", "Account", routeValues: null, htmlAttributes: new { id = "loginLink" })</li>
+    </ul>
+}

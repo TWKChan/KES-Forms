@@ -1,0 +1,467 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - KES Forms</title>
+    @Styles.Render("~/Content/cssbootstrap")
+    @Styles.Render("~/Content/csscustom")
+    @* 20261216 TWKC bundle fix *@
+    @Scripts.Render("~/bundles/jquery")
+    @*<script src="~/Scripts/jquery-3.6.3.js"></script>
+        <script src="~/Scripts/DataTables/jquery.dataTables.js"></script>
+        <script src="~/Scripts/DataTables/dataTables.bootstrap.js"></script>
+        <script src="~/Scripts/sweetalert.min.js"></script>
+    *@
+    @Scripts.Render("~/bundles/modernizr")
+    @Scripts.Render("~/bundles/bootstrap")
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://select2.github.io/select2-bootstrap-theme/css/select2-bootstrap.css" />
+    <style>
+
+        body {
+            padding-top: 60px;
+            background-image: url("../../Images/kes-logo-blue-rgb-2160px@72ppi-Faded.png");
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-position: top;
+        }
+
+        a {
+            color: #00ccff;
+        }
+
+        .navbar-nav > li > a:focus {
+            text-shadow: -0.75px 0 #fff, 0 0.75px #fff, 0.75px 0 #fff, 0 -0.75px #fff;
+        }
+
+        .navbar-nav > li > a:hover {
+            text-shadow: -0.75px 0 #fff, 0 0.75px #fff, 0.75px 0 #fff, 0 -0.75px #fff;
+        }
+
+        .btn-info {
+            color: #fff;
+            background-color: #002B49;
+            border-color: #002B49;
+        }
+
+        .btn-primary {
+            color: #fff;
+            background-color: #002B49;
+            border-color: #002B49;
+            word-wrap: break-word;
+            white-space: break-spaces;
+        }
+
+            .btn-primary:focus,
+            .btn-primary.focus {
+                color: #002B49;
+                text-shadow: -1px 0 #fff, 0 1px #fff, 1px 0 #fff, 0 -1px #fff;
+                background-color: #66ccff;
+                border-color: #002B49;
+            }
+
+            .btn-primary:hover {
+                color: #002B49;
+                text-shadow: -1px 0 #fff, 0 1px #fff, 1px 0 #fff, 0 -1px #fff;
+                background-color: #66ccff;
+                border-color: #002B49;
+            }
+
+            .btn-primary:active,
+            .btn-primary.active,
+            .open > .dropdown-toggle.btn-primary {
+                color: #002B49;
+                text-shadow: -1px 0 #fff, 0 1px #fff, 1px 0 #fff, 0 -1px #fff;
+                background-color: #66ccff;
+                background-image: none;
+                border-color: #002B49;
+            }
+
+                .btn-primary:active:hover,
+                .btn-primary.active:hover,
+                .open > .dropdown-toggle.btn-primary:hover,
+                .btn-primary:active:focus,
+                .btn-primary.active:focus,
+                .open > .dropdown-toggle.btn-primary:focus,
+                .btn-primary:active.focus,
+                .btn-primary.active.focus,
+                .open > .dropdown-toggle.btn-primary.focus {
+                    color: #002B49;
+                    text-shadow: -1px 0 #fff, 0 1px #fff, 1px 0 #fff, 0 -1px #fff;
+                    background-color: #66ccff;
+                    border-color: #002B49;
+                }
+
+        .ui-widget-content {
+            background-color: #002B49;
+            color: #ffffff;
+            width: auto;
+            border-radius: 10px;
+        }
+
+        .ui-dialog-content {
+            padding-left: 5px;
+        }
+
+        .ui-dialog-titlebar-close {
+            float: right;
+        }
+
+        .ui-dialog-titlebar {
+            text-align: center;
+        }
+
+        .ui-dialog-title {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .ui-button {
+            color: #fff;
+            background-color: #002B49;
+            border-color: #002B49;
+            height: 24px;
+            padding-top: 0px;
+        }
+
+            .ui-button:focus,
+            .ui-button.focus {
+                color: #002B49;
+                text-shadow: -1px 0 #fff, 0 1px #fff, 1px 0 #fff, 0 -1px #fff;
+                background-color: #66ccff;
+                border-color: #002B49;
+            }
+
+            .ui-button:hover {
+                color: #002B49;
+                text-shadow: -1px 0 #fff, 0 1px #fff, 1px 0 #fff, 0 -1px #fff;
+                background-color: #66ccff;
+                border-color: #002B49;
+            }
+
+            .ui-button:active,
+            .ui-button.active,
+            .open > .dropdown-toggle.ui-button {
+                color: #002B49;
+                text-shadow: -1px 0 #fff, 0 1px #fff, 1px 0 #fff, 0 -1px #fff;
+                background-color: #66ccff;
+                background-image: none;
+                border-color: #002B49;
+            }
+
+                .ui-button:active:hover,
+                .ui-button.active:hover,
+                .open > .dropdown-toggle.ui-button:hover,
+                .ui-button:active:focus,
+                .ui-button.active:focus,
+                .open > .dropdown-toggle.ui-button:focus,
+                .ui-button:active.focus,
+                .ui-button.active.focus,
+                .open > .dropdown-toggle.ui-button.focus {
+                    color: #002B49;
+                    text-shadow: -1px 0 #fff, 0 1px #fff, 1px 0 #fff, 0 -1px #fff;
+                    background-color: #66ccff;
+                    border-color: #002B49;
+                }
+
+        .select2-container--bootstrap .select2-results__group {
+            color: inherit !important;
+            font-size: inherit !important;
+            padding: 6px 6px !important;
+        }
+
+        .navbar-brand img {
+            height: 35px;
+        }
+
+        h2, .h2 {
+            font-family: 'Playfair';
+            color: #002B49;
+        }
+
+        .sweet-alert h2 {
+            font-family: Roboto;
+        }
+
+        .btnc {
+            width: 25%;
+        }
+
+        .btn {
+            width: 25%;
+        }
+
+        .sweet-alert .btn-primary {
+            width: auto;
+        }
+
+        .sweet-alert .btn-danger {
+            width: auto;
+        }
+
+        .btnc-excel {
+            width: 100%;
+        }
+
+        @@media screen and (max-width:650px) {
+
+            body {
+                padding-top: 60px;
+                background-image: url("../../Images/kes-logo-blue-rgb-2160px@72ppi-Faded-Small.png");
+                background-repeat: repeat-y;
+                background-attachment: fixed;
+                background-position: top;
+            }
+
+            .btnc {
+                width: 35%;
+            }
+
+            .btnc-orange {
+                width: 35%;
+            }
+
+            .btn {
+                width: 35%;
+            }
+
+            .sweet-alert .btn {
+                width: 100%;
+            }
+
+            .btnc-excel {
+                width: 100%;
+            }
+        }
+
+        .dropdown-menu {
+            background-color: #002B49;
+        }
+
+            .dropdown-menu > li > a {
+                color: white;
+            }
+    </style>
+</head>
+<body onresize="checkWidth()">
+    <div class="navbar navbar-inverse navbar-fixed-top" style="background-color: #002B49; border-color: #002B49; ">
+        <div class="container">
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                @if (Request.IsAuthenticated)
+                {
+                    <a href="/Home/Index" class="navbar-brand" style="padding-top:7px; padding-right: 0px;"><img src="@Url.Content("~/Images/KES_CrestOnly_FullColourInverted_PNG.png")" /></a>
+                    @Html.ActionLink("KES Forms", "Index", "Home", new { area = "" }, new { @class = "navbar-white", @style = "padding-left: 5px; padding-top: 14px; font-family: 'Playfair' !important;" })
+                }
+                else
+                {
+                    <a class="navbar-brand" style="padding-top:7px;"><img src="@Url.Content("~/Images/KES_CrestOnly_FullColourInverted_PNG.png")" /></a>
+                    <a class="navbar-brand" style="font-family: 'Playfair'">KES Forms</a>
+                }
+            </div>
+            <div class="navbar-collapse collapse">
+                @Html.Partial("_LoginPartial")
+            </div>
+        </div>
+    </div>
+    <div class="container body-content">
+        @RenderBody()
+        <hr />
+        <footer>
+            <p>&copy; @DateTime.Now.Year - KES Forms (v3.4)</p>
+        </footer>
+    </div>
+
+    <div id="loadings" style="display: none; width: 300px; text-align: center;">
+        <img src="~/Images/LoadingSpinner.gif" style="max-width: 100%;" />
+    </div>
+
+    <script>
+        $(document).ready(function () {
+            if (location.href.includes('?')) {
+                history.pushState({}, null, location.href.split('?')[0]);
+            }
+            let consent = getCookie("consent");
+            if (consent == "") {
+                swal({
+                    title: "Cookies",
+                    text: "This website uses cookies to ensure you get the best experience on our website.",
+                    icon: 'info',
+                    allowEscapeKey: false,
+                    allowOutsideClick: false
+                }, function (confirm) {
+                    if (confirm) {
+                        setCookie("consent", "true", 1);
+                    }
+                });
+            }
+        });
+
+        function escape(str) {
+            return str.replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;").replace(/&/g, "&amp;");
+        }
+
+        function setCookie(cname, cvalue, exdays) {
+            const d = new Date();
+            d.setTime(d.getTime() + (exdays * 24 * 60 * 60 * 1000));
+            let expires = "expires=" + d.toUTCString();
+            document.cookie = cname + "=" + cvalue + ";" + expires + ";path=/";
+        }
+
+        function getCookie(cname) {
+            let name = cname + "=";
+            let ca = document.cookie.split(';');
+            for (let i = 0; i < ca.length; i++) {
+                let c = ca[i];
+                while (c.charAt(0) == ' ') {
+                    c = c.substring(1);
+                }
+                if (c.indexOf(name) == 0) {
+                    return c.substring(name.length, c.length);
+                }
+            }
+            return "";
+        }
+        let roboto = new FontFace('Roboto', 'url(/fonts/Roboto-Light.ttf)');
+        roboto.load().then(function (loaded_face) {
+            document.fonts.add(loaded_face);
+            document.body.style.fontFamily = '"Roboto"';
+        }).catch(function (error) {
+            // error occurred
+            console.error(error);
+        });
+        let playfair = new FontFace('Playfair', 'url(/fonts/PlayfairDisplay-Regular.ttf)');
+        playfair.load().then(function (loaded_face) {
+            document.fonts.add(loaded_face);
+        }).catch(function (error) {
+            // error occurred
+            console.error(error);
+        });
+        $('a').click(function () {
+            if ($(this).attr('rel') != "noreferrer noopener" && $(this).attr('href') != null && $(this).attr('name') != 'swal' && $(this).attr('name') != 'dropdown') {
+                $("#loadings").dialog({
+                    closeOnEscape: false,
+                    open: function (event, ui) {
+                        $(".ui-dialog-titlebar-close").hide();
+                        $(".ui-dialog-titlebar").hide();
+                    }
+                }).dialog("widget").find(".ui-dialog-title").hide();
+                $('a').on('click.myDisable', function (e) { e.preventDefault(); });
+                $(':button').prop('disabled', true);
+                $('input[type=submit]').prop('disabled', true);
+            }
+        });
+        $(window).bind('beforeunload', function () {
+            $("#loadings").dialog({
+                closeOnEscape: false,
+                open: function (event, ui) {
+                    $(".ui-dialog-titlebar-close").hide();
+                    $(".ui-dialog-titlebar").hide();
+                }
+            }).dialog("widget").find(".ui-dialog-title").hide();
+            $('a').on('click.myDisable', function (e) { e.preventDefault(); });
+            $(':button').prop('disabled', true);
+            $('input[type=submit]').prop('disabled', true);
+        });
+        $('form').on('submit', function (form) {
+            if (form.result != null) {
+                $("#loadings").dialog({
+                    closeOnEscape: false,
+                    open: function (event, ui) {
+                        $(".ui-dialog-titlebar-close").hide();
+                        $(".ui-dialog-titlebar").hide();
+                    }
+                }).dialog("widget").find(".ui-dialog-title").hide();
+                $('a').on('click.myDisable', function (e) { e.preventDefault(); });
+                $(':button').prop('disabled', true);
+                $('input[type=submit]').prop('disabled', true);
+            }
+        });
+        $(window).on('pageshow', function () {
+            if (document.getElementById("loadings").style.display != 'none') {
+                $("#loadings").dialog('close');
+                $('a').off('click.myDisable');
+                $(':button').prop('disabled', false);
+                $('input[type=submit]').prop('disabled', false);
+            }
+        });
+        $('input[type="number"]').keydown(function () {
+            if ($(this).attr("step") && $(this).attr("step") == 0.01) {
+                if (event.code.length > 1) {
+                    return ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Period', 'NumpadDecimal'].includes(event.code) ? true : !isNaN(Number(event.key)) && event.code !== 'Space';
+                } else {
+                    return ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Period', 'NumpadDecimal'].includes(event.key) ? true : !isNaN(Number(event.key)) && event.key !== 'Space';
+                }
+            }
+            return ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(event.code) ? true : !isNaN(Number(event.key)) && event.code !== 'Space';
+        });
+        $('input[type="number"]').keyup(function () {
+            if ($(this).attr("step") && $(this).attr("step") == 0.01) {
+                var number = $(this).val();
+                if (number.indexOf('.') >= 0) {
+                    var dotloc = number.indexOf('.');
+                    var rightside = number.substring(dotloc + 1);
+                    if (rightside.length > 2) {
+                        $(this).val($(this).val().slice(0, -1));
+                    }
+                }
+            }
+        });
+        $('input[type="number"]').change(function () {
+            if ($(this).val() < 0) {
+                $(this).val(0);
+            }
+            if (!$(this).val()) {
+                $(this).val(0);
+            }
+        });
+        function AnchorLoadings() {
+            $("#loadings").dialog({
+                closeOnEscape: false,
+                open: function (event, ui) {
+                    $(".ui-dialog-titlebar-close").hide();
+                    $(".ui-dialog-titlebar").hide();
+                }
+            }).dialog("widget").find(".ui-dialog-title").hide();
+            $('a').on('click.myDisable', function (e) { e.preventDefault(); });
+            $(':button').prop('disabled', true);
+            $('input[type=submit]').prop('disabled', true);
+        }
+        function checkWidth() {
+            var windowSize = document.body.clientWidth;
+            if (windowSize >= 768 && matchMedia('(pointer:fine)').matches) {
+                $('a[class=dropdown-toggle]').addClass('disabled');
+            } else {
+                $('a[class=dropdown-toggle]').removeClass('disabled');
+            }
+        }
+        checkWidth();
+        $(window).resize(checkWidth);
+
+        $('.dropdown').on('show.bs.dropdown', function () {
+            $(this).find('.dropdown-menu').first().stop(true, true).slideDown(800);
+        });
+
+        $('.dropdown').on('hide.bs.dropdown', function () {
+            $(this).find('.dropdown-menu').first().slideUp(800);
+        });
+
+        $('.dropdown').mouseover(function () {
+            $(this).find('.dropdown-menu').first().stop(true, true).slideDown(800);
+        });
+
+        $('.dropdown').mouseleave(function () {
+            $(this).find('.dropdown-menu').first().slideUp(800);
+        });
+
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.full.js"></script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

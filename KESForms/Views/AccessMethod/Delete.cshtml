@@ -1,0 +1,26 @@
+﻿@model KESForms.Models.Facilities.AccessMethod
+@{
+    ViewBag.Title = "Delete Access Method";
+}
+
+<h2>Delete Access Method</h2>
+<br />
+@using (Html.BeginForm("Delete", "AccessMethod", Model, FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Id)
+    <div class="form-group">
+        @Html.LabelFor(m => m.Method)
+        @Html.DisplayFor(m => m.Method)
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.AccessMethodType)
+        @Html.DisplayFor(m => m.AccessMethodType.Type)
+    </div>
+    <br />
+    <button type="submit" class="btn-danger">Delete</button>
+}
+
+<div>
+    @Html.ActionLink("Back to Types", "Index", "AccessMethod")
+</div>

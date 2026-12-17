@@ -1,0 +1,108 @@
+﻿@model KESForms.ViewModels.Stationery.StationeryRequestRejectViewModel
+@{
+    ViewBag.Title = "Delete";
+}
+
+<h2>Confirm Deletion</h2>
+<br />
+<div class="row">
+    <div class="col-md-2">
+        @Html.LabelFor(m => m.Request.Reference)
+    </div>
+    <div>
+        @Html.DisplayFor(m => m.Request.Reference)
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-2">
+        @Html.LabelFor(m => m.Request.Budget)
+    </div>
+    @if (Model.Request.Budget.Department != null)
+    {
+        <div>
+            @Model.Request.Budget.Nominal.Description - @Model.Request.Budget.Department.Description
+        </div>
+    }
+    else
+    {
+        <div>
+            @Model.Request.Budget.Nominal.Description
+        </div>
+    }
+</div>
+<div class="row">
+    <div class="col-md-2">
+        @Html.LabelFor(m => m.Request.Budget.BudgetHolder)
+    </div>
+    <div>
+        @Html.DisplayFor(m => m.Request.Budget.BudgetHolder.Initials)
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-2">
+        @Html.LabelFor(m => m.Request.Status)
+    </div>
+    <div>
+        @Html.DisplayFor(m => m.Request.Status)
+    </div>
+</div>
+<br />
+<div>
+    @Html.LabelFor(m => m.RequestItems)
+    <table class="table-condensed table-bordered">
+        <thead>
+            <tr>
+                <th>
+                    @Html.LabelFor(m => m.RequestItems.First().Item)
+                </th>
+                <th>
+                    @Html.LabelFor(m => m.RequestItems.First().Quantity)
+                </th>
+                <th>
+                    @Html.LabelFor(m => m.RequestItems.First().Notes)
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.RequestItems)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(m => item.Item)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => item.Quantity)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => item.Notes)
+                    </td>
+                </tr>
+            }
+            @foreach (var item in Model.NewItems)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(m => item.Item)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => item.Quantity)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(m => item.Notes)
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<br />
+    @using (Html.BeginForm("Delete", "Stationery", Model, FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.Request.Id)
+        <br />
+        <div>
+            <br />
+            <button type="submit" class="btn-danger" id="rejectbut">Delete</button>
+        </div>
+    }

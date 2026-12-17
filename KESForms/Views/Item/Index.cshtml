@@ -1,0 +1,77 @@
+﻿@model IEnumerable<KESForms.Models.Catering.Item>
+@{
+    ViewBag.Title = "Items";
+}
+
+<h2>Items</h2>
+
+@Html.ActionLink("Create New", "Create")
+<br />
+<br />
+<table class="table table-condensed" id="items">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(m => m.Description)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.ItemType)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.PupilPrice)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.StaffPrice)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.Notes)
+            </th>
+            <th>
+                @Html.DisplayNameFor(m => m.Active)
+            </th>
+            <th>
+
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(m => item.Description)
+                </td>
+                <td>
+                    @Html.DisplayFor(m => item.ItemType.Description)
+                </td>
+                <td>
+                    @Html.DisplayFor(m => item.PupilPrice)
+                </td>
+                <td>
+                    @Html.DisplayFor(m => item.StaffPrice)
+                </td>
+                <td>
+                    @Html.DisplayFor(m => item.Notes)
+                </td>
+                <td>
+                    @Html.CheckBoxFor(m => item.Active, new { @disabled = "disabled" })
+                </td>
+                <td>
+                    @Html.ActionLink("Edit", "Edit", new { id = item.Id }) | @Html.ActionLink("Delete", "Delete", new { id = item.Id })
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section scripts
+{
+    <script>
+        $(document).ready(function () {
+            $("#items").DataTable({
+                stateSave: true,
+                "order": [[0, "asc"]]
+            })
+        })
+    </script>
+}
