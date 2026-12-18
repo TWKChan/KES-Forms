@@ -391,7 +391,7 @@
                 $('input[type=submit]').prop('disabled', false);
             }
         });
-        $('input[type="number"]').keydown(function () {
+        $('input[type="number"]').keydown(function (event) {
             if ($(this).attr("step") && $(this).attr("step") == 0.01) {
                 if (event.code.length > 1) {
                     return ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Period', 'NumpadDecimal'].includes(event.code) ? true : !isNaN(Number(event.key)) && event.code !== 'Space';

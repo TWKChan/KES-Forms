@@ -80,7 +80,7 @@ namespace KESForms.Controllers
 
                     var client = new RestClient(baseURL + "/api/batch/1.0/json.ashx?apiKey=" + batchAPIKey);
                     var request = new RestRequest();
-                    var xml = new XmlDocument();
+                    //var xml = new XmlDocument();
                     var userData = String.Format(
                             "<?xml version=\"1.0\" encoding=\"utf - 8\" ?>\n" +
                             "<Filters>\n" +
@@ -89,8 +89,8 @@ namespace KESForms.Controllers
                             "</MethodsToRun>\n" +
                             "</Filters>"
                         );
-                    xml.LoadXml(userData);
-                    request.AddBody(userData, "application/xml");
+                    //xml.LoadXml(userData);
+                    request.AddStringBody(userData, ContentType.Xml);
                     request.AddHeader("Authorization", authToken);
                     
                     var result = Task.Run(async () => await client.ExecutePostAsync(request)).Result;

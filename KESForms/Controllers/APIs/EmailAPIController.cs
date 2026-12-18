@@ -9,7 +9,7 @@ using KESForms.Models.APIModels;
 using KESForms.Models;
 using System.Data.Entity;
 using KESForms.Functions;
-using RestSharp;
+//using RestSharp;
 using Newtonsoft.Json;
 using System.Dynamic;
 using System.Threading.Tasks;
@@ -21,7 +21,7 @@ namespace KESForms.Controllers.APIs
     {
         private ApplicationDbContext _context;
         private string kesBatchAPIKey = System.Web.Configuration.WebConfigurationManager.AppSettings["KESiSAMSBatchAPIKey"];
-        private string stroudBatchAPIKey = System.Web.Configuration.WebConfigurationManager.AppSettings["StroudiSAMSBatchAPIKey"];
+        //private string stroudBatchAPIKey = System.Web.Configuration.WebConfigurationManager.AppSettings["StroudiSAMSBatchAPIKey"];
 
         public EmailAPIController()
         {
